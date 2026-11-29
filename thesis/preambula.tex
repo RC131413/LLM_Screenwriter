@@ -1,5 +1,8 @@
 \usepackage[polish]{babel}
 \usepackage{fontspec}
+\setmainfont{Calibri}
+\setsansfont{Calibri}
+
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 
@@ -7,4 +10,50 @@
   {\newfontfamily\TitlePageFont{Corbel}}
   {\newcommand{\TitlePageFont}{\normalfont}}
 
-\usepackage[a4paper]{geometry}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, inner=3cm, outer=2.5cm]{geometry}
+\usepackage{indentfirst}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\pagestyle{plain}
+\raggedbottom
+
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]
+  {\normalfont\fontsize{16}{19}\selectfont\bfseries}
+  {\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries}
+  {\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+\usepackage{caption}
+\newfontfamily\CaptionFont{Times New Roman}
+\DeclareCaptionFont{thesiscaption}{\CaptionFont\fontsize{10}{12}\selectfont}
+\captionsetup{font={thesiscaption,it}, labelfont=it, justification=centering, singlelinecheck=false, labelsep=period}
+\captionsetup*[table]{position=top}
+\captionsetup*[figure]{position=bottom}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\addto\captionspolish{
+  \renewcommand{\figurename}{Rysunek}
+  \renewcommand{\tablename}{Tabela}
+  \renewcommand{\bibname}{Literatura}
+}
+
+\newenvironment{trescstreszczenia}
+  {\begingroup\fontsize{11}{13}\selectfont}
+  {\par\endgroup}
+
+\usepackage[unicode, hidelinks, bookmarksnumbered]{hyperref}

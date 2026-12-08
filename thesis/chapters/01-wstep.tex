@@ -2,6 +2,28 @@
 
 \section{Geneza pracy}
 
+Pisanie scenariusza filmowego wymaga przełożenia ogólnego pomysłu na konkretne zdarzenia, działania postaci i dialogi. Nawet przy ustalonym kierunku fabuły autor może mieć trudność z rozpoczęciem sceny, rozwinięciem jej dalszego ciągu lub znalezieniem innego przebiegu wydarzeń. W takich sytuacjach propozycja przygotowana na podstawie krótkiej wskazówki autora może stać się punktem wyjścia do dalszej pracy. Wystarczy wstępnie określić, do czego ma prowadzić scena, jaki ma mieć nastrój lub co ma się zmienić w relacji między bohaterami.
+
+Aby taka propozycja pasowała do scenariusza, powinna uwzględniać wcześniejsze wydarzenia, motywacje bohaterów i to, co wiedzą w danym momencie opowieści. Wykorzystanie dużego modelu językowego rodzi więc pytanie, które informacje z dotychczasowego scenariusza należy mu przekazać, aby wspierał autora w zachowaniu ciągłości fabuły.
+
+Dramatron jest przykładem zastosowania modelu językowego do pisania scenariuszy. Mirowski i współautorzy opisali hierarchiczny proces, w którym opisy postaci, zarys fabuły i opisy miejsc poprzedzają generowanie dialogów dla poszczególnych scen~\cite[ss.~4--5]{mirowski2022dramatron}. Znaczenie doboru kontekstu ilustruje badanie Liu i współautorów. W zadaniu odpowiadania na pytania na podstawie wielu dokumentów część modeli osiągała gorsze wyniki, gdy informacja potrzebna do odpowiedzi znajdowała się w środku długiego kontekstu~\cite[ss.~161--162]{liu2024lost}.
+
+W proponowanym rozwiązaniu do generowania przekazywane są dane bieżącej sceny, profile przypisanych postaci i wybrane fragmenty wcześniejszych scen. Pracę modelu podzielono na przygotowanie kontekstu, ułożenie planu, napisanie tekstu i jego ocenę. Model Bielik~11B działa lokalnie w środowisku uruchomieniowym Ollama, dzięki czemu treść scenariusza nie musi trafiać do zewnętrznych dostawców usług.
+
 \section{Cel i zakres pracy}
 
+Celem pracy było zaprojektowanie, implementacja i weryfikacja wieloagentowej aplikacji internetowej AgentDraft, wspomagającej pisanie scenariuszy filmowych w języku polskim z wykorzystaniem lokalnych dużych modeli językowych. W edytorze autor organizuje scenariusz w akty i sceny, tworzy profile bohaterów i przypisuje postacie do poszczególnych scen. Może pisać scenę samodzielnie lub określić jej kierunek i wygenerować do trzech propozycji rozpoczęcia albo dalszego ciągu. Każdą propozycję można przejrzeć przed włączeniem jej do scenariusza, a wstawiony fragment nadal podlega zwykłej edycji.
+
+Przygotowano model danych obejmujący zarówno strukturę scenariusza i obsadę, jak i historię poleceń, przebiegi generowania oraz oceny wariantów. W aplikacji zaimplementowano obsługę kont, zapisywanie zmian scenariusza oraz eksport do formatów używanych przy dalszej pracy nad tekstem. Treść sceny jest edytowana w blokach, dzięki czemu opisy akcji, kwestie postaci i wskazówki aktorskie można zmieniać osobno. Ten sam podział zastosowano przy wstawianiu wygenerowanego fragmentu do edytora.
+
+Dostęp do projektów i powiązanych z nimi danych ograniczono do ich właścicieli. Tryb pracy aplikacji, parametry połączenia z bazą danych oraz adres usługi Ollama można ustawić za pomocą zmiennych środowiskowych bez modyfikowania kodu.
+
+Generowanie rozpoczyna się od odczytania z bazy informacji o projekcie, scenach i postaciach. Następnie graf LangGraph koordynuje pracę Archiwisty, Reżysera, Scenarzysty i Krytyka. Gdy Krytyk zgłosi problem wymagający poprawy, jego uwagi trafiają do Scenarzysty. Dla każdego wariantu przewidziano najwyżej dwie takie poprawki. Weryfikacja rozwiązania objęła testy aplikacji i grafu oraz próby z lokalnie uruchomionym modelem. W tych próbach analizowano realizację polecenia, ciągłość zdarzeń i zgodność tekstu z formatem scenariusza, a także mierzono czas generowania.
+
 \section{Struktura pracy}
+
+Praca składa się z siedmiu rozdziałów. Rozdział~2 omawia budowę scenariusza filmowego i przedstawia pojęcia potrzebne do zrozumienia procesu generowania, w tym modele językowe, role agentów oraz zarządzanie kontekstem. Zawiera również przegląd narzędzi wspomagających pracę scenarzysty. W rozdziale~3 przedstawiono problem projektowy, odbiorców aplikacji oraz wymagania funkcjonalne i niefunkcjonalne. Rozdział~4 opisuje sposób realizacji projektu i dobór technologii, od bazy danych i interfejsu po lokalne uruchamianie modelu.
+
+Rozdział~5 opisuje projekt i implementację aplikacji AgentDraft. Po przedstawieniu architektury i modelu danych omówiono konta, preferencje i statystyki pracy użytkowników. Kolejne sekcje przedstawiają organizację aktów i scen w edytorze, pracę z postaciami oraz eksport scenariusza do różnych formatów. Główna część rozdziału wyjaśnia, skąd pochodzi kontekst sceny, jakie zadania wykonują agenci oraz jak system tworzy, ocenia i poprawia warianty. Rozdział kończy się opisem śledzenia postępu i anulowania generowania oraz zabezpieczeń sesji i danych użytkowników.
+
+Rozdział~6 przedstawia testy jednostkowe i integracyjne, testy agentów, aplikacji klienckiej oraz kontroli dostępu. Zawiera też ocenę przykładowych scen i analizę wpływu ograniczeń sprzętowych na czas generowania. Rozdział~7 podsumowuje realizację celu, wkład własny i ograniczenia systemu oraz wskazuje kierunki jego rozwoju. Po rozdziałach zamieszczono streszczenie i literaturę.

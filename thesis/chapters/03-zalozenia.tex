@@ -2,8 +2,80 @@
 
 \section{Problem i koncepcja rozwiązania}
 
+Problem projektowy dotyczy wykorzystania tekstu generowanego przez model w~scenariuszu rozwijanym przez autora. Otrzymanie propozycji jest jednym z~etapów pracy nad sceną. Trzeba jeszcze odnieść ją do tego, co już napisano, i~przygotować do dalszej redakcji. Jeśli tekst powstaje poza edytorem scenariusza, autor przy każdej próbie sam dobiera potrzebne informacje, a~następnie przenosi wynik do dokumentu. W~AgentDraft jednostką pracy jest pojedyncza scena osadzona w~strukturze projektu. Pozwala to odnieść propozycję do konkretnego miejsca w~opowieści. Zadanie może dotyczyć zarówno rozpoczęcia nowej sceny, jak i~rozwinięcia fragmentu, który autor już napisał.
+
+Pierwsze założenie dotyczy miejsca przetwarzania danych oraz języka pracy. Model językowy jest uruchamiany lokalnie, dzięki czemu generowanie scen odbywa się bez przesyłania treści nieopublikowanego scenariusza do zewnętrznych usług chmurowych. Wariant powstaje na podstawie polecenia oraz materiałów roboczych projektu. Lokalne przetwarzanie obejmuje więc również fragmenty scen i~opisy postaci, które autor wciąż rozwija. Aplikację zaprojektowano z~myślą o~polskojęzycznych scenariuszach. Autor może formułować polecenia, opisywać postacie i~redagować propozycje modelu w~jednym języku.
+
+Drugim założeniem jest ustrukturyzowany model dokumentu. Sceny są pogrupowane w~akty, a~opisy postaci zapisane w~projekcie można powiązać z~poszczególnymi scenami. W~obrębie sceny treść jest podzielona na bloki odpowiadające elementom zapisu scenariuszowego, takim jak opis akcji, oznaczenie postaci, dialog i~wskazówka aktorska. Dzięki temu edytor zna rolę każdego fragmentu i~może nadać mu odpowiedni układ. Ten sam podział stosuje się do tekstu napisanego ręcznie i~do propozycji modelu. Struktura dokumentu pozwala również eksportować zredagowany scenariusz do formatów przeznaczonych do dalszej pracy lub udostępnienia.
+
+Trzecim założeniem jest wieloagentowy przepływ generowania wariantów. Na początku z~projektu wybierane są informacje potrzebne do opracowania bieżącej sceny. Na ich podstawie i~zgodnie z~poleceniem autora powstaje plan, który porządkuje kolejność wydarzeń. Na następnym etapie zaplanowany przebieg sceny przyjmuje postać bloków scenariuszowych. Osobny agent automatycznie ocenia, czy tekst jest zgodny z~dotychczasową fabułą i~czy realizuje polecenie autora. Na tym etapie przedmiotem oceny jest już konkretna propozycja, więc uwagi mogą dotyczyć sposobu, w~jaki plan przełożono na tekst. Można je wykorzystać do poprawienia wariantu przed przedstawieniem go autorowi.
+
+Wygenerowany wariant jest materiałem roboczym. Autor może wykorzystać pomysł na przebieg sceny, wybrać część zaproponowanego tekstu albo potraktować otrzymany fragment jako podstawę własnej redakcji. Decyzja o~tym, co stanie się częścią scenariusza, należy do niego. AgentDraft łączy zatem pracę nad istniejącym scenariuszem z~możliwością wypróbowania nowego rozwinięcia fabuły w~tym samym projekcie.
+
 \section{Grupa docelowa i scenariusze użytkowania}
+
+AgentDraft jest przeznaczony dla osób samodzielnie rozwijających scenariusze filmowe w~języku polskim. Do grupy docelowej należą między innymi początkujący scenarzyści, studenci pracujący nad projektami filmowymi i~niezależni twórcy przygotowujący własne scenariusze. Punktem wyjścia może być ogólny pomysł na film, zarys kilku scen lub tekst, którego dalszy przebieg jest już częściowo ustalony. Wspólną potrzebą tych odbiorców jest miejsce do rozwijania jednego projektu, w~którym można zarówno samodzielnie pisać, jak i~sięgnąć po propozycję, gdy trudno znaleźć dalszy przebieg sceny.
+
+Gdy autor zaczyna od ogólnego pomysłu, może zapisać zarys historii i~wstępnie ustalić kolejność scen. W~miarę pracy doprecyzowuje przebieg zdarzeń i~uzupełnia opisy bohaterów. Może na przykład zaplanować wydarzenie kończące akt, a~następnie napisać sceny, które do niego prowadzą. Taki sposób pracy pozwala rozwijać scenariusz stopniowo i~zmieniać kolejność scen, gdy podczas pisania pojawi się lepszy pomysł na układ wydarzeń. W~kolejnych sesjach pracy autor może wracać do zapisanego projektu i~uzupełniać poszczególne akty.
+
+Wsparcie modelu przydaje się przy rozpoczynaniu sceny, której cel jest już ustalony. Jeśli dwoje bohaterów ma dojść do porozumienia, autor może przypisać do sceny obie postacie i~wskazać, że rozmowa ma się zacząć od sporu o~to, czy wyjawić komuś wspólną tajemnicę. Otrzymana propozycja daje mu punkt wyjścia do napisania pierwszych kwestii i~ustalenia tempa rozmowy. Autor może przejąć pomysł na otwarcie lub wstawić propozycję do edytora i~zmienić jej brzmienie w~trakcie dalszej pracy.
+
+Generowanie może też pomóc przy kontynuowaniu sceny, której początek jest już zapisany. Autor określa, do czego istniejąca akcja ma doprowadzić, i~prosi o~kilka sposobów rozwinięcia. Podczas porównania wariantów może zwrócić uwagę na to, czy wybrana reakcja pasuje do postaci oraz czy przebieg sceny przygotowuje kolejne wydarzenie. Ocena dołączona do wariantu pomaga rozpoznać miejsca, które wymagają sprawdzenia. Po wybraniu wariantu autor dołącza go do dotychczasowej treści sceny i~może dopracować poszczególne kwestie lub opisy akcji.
+
+Autor może wyeksportować scenariusz, aby przeczytać go jako jeden dokument lub przekazać kopię do konsultacji. Może w~ten sposób spojrzeć na kolejność i~tempo scen z~perspektywy całej opowieści. Po zebraniu uwag wraca do projektu i~wprowadza zmiany w~scenach, których te uwagi dotyczą.
 
 \section{Wymagania funkcjonalne}
 
+Aplikacja ma umożliwiać autorowi prowadzenie projektu od pierwszego szkicu do eksportu scenariusza. Generowanie jest częścią tego procesu. Autor uruchamia je dla wybranej sceny i~decyduje o~włączeniu propozycji do dokumentu.
+
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+
+\item \textbf{Konto autora.} Obsługa konta obejmuje rejestrację, logowanie, wylogowanie i~zmianę hasła. Po zalogowaniu autor uzyskuje dostęp do własnych projektów i~ustawień.
+
+\item \textbf{Zarządzanie projektami.} Biblioteka umożliwia tworzenie, otwieranie, edycję i~porządkowanie projektów. Projekty można oznaczać jako ulubione, archiwizować, przenosić do kosza i~przywracać. Ponowne otwarcie projektu pozwala wznowić pracę od ostatniego zapisu.
+
+\item \textbf{Organizacja aktów i~scen.} Aplikacja umożliwia dodawanie, edycję i~usuwanie aktów oraz scen. Pozwala również zmieniać kolejność scen, przenosić je między aktami i~ustawiać status każdej sceny.
+
+\item \textbf{Edycja scenariusza.} Edytor umożliwia zapis nagłówka sceny z~miejscem i~porą akcji oraz edycję bloków akcji, oznaczeń postaci, dialogów, wskazówek aktorskich i~przejść. Dostępne operacje obejmują zmianę kolejności bloków, cofanie zmian i~zapisywanie treści sceny.
+
+\item \textbf{Profile postaci.} Aplikacja pozwala tworzyć i~edytować opisy postaci obejmujące między innymi ich przeszłość, cele i~sposób mówienia. Postacie można przypisywać do scen, a~zapisane informacje są dostępne przy przygotowywaniu kontekstu generowania.
+
+\item \textbf{Generowanie wariantów.} Autor podaje polecenie i~wybiera liczbę wariantów od jednego do trzech. Aplikacja wykorzystuje kontekst projektu, aby przygotować propozycje rozpoczęcia lub kontynuacji wybranej sceny. Podczas generowania uwzględnia preferencje autora dotyczące opisów akcji, tonu dialogów, wskazówek aktorskich i~temperatury modelu.
+
+\item \textbf{Przebieg generowania i~historia poleceń.} System pokazuje postęp pracy, stan poszczególnych etapów i~wynik przebiegu. Umożliwia także anulowanie generowania i~ponowne użycie polecenia z~historii danej sceny. Do historii trafiają polecenia z~pomyślnie zakończonych przebiegów.
+
+\item \textbf{Ocena i~porównanie wariantów.} Automatyczna ocena obejmuje ciągłość fabuły, zgodność tekstu z~opisami postaci i~poleceniem autora oraz format scenariusza. Uwagi z~oceny można wykorzystać do poprawienia tekstu. Przed podjęciem decyzji o~wykorzystaniu propozycji autor może porównać warianty wraz z~ich ocenami.
+
+\item \textbf{Zastosowanie wariantu.} Autor może wstawić wybraną propozycję do edytora w~postaci edytowalnych bloków, zachowując dotychczasową treść sceny. Wstawioną propozycję można zastąpić innym wariantem lub cofnąć jej zastosowanie.
+
+\item \textbf{Statystyki pracy.} Widok statystyk udostępnia autorowi podsumowanie jego projektów, statusy scen, wyniki generowania i~ostatnią aktywność.
+
+\item \textbf{Eksport scenariusza.} Scenariusz jest dostępny do pobrania w~formatach Fountain, Final Draft XML (\texttt{.fdx}) i~PDF. Projekt można również wyeksportować do formatu JSON.
+
+\end{enumerate}
+
 \section{Wymagania niefunkcjonalne}
+
+Aplikacja ma zapewniać warunki do pracy nad nieopublikowanym scenariuszem i~korzystania z~modelu na lokalnym stanowisku. Wymagania dotyczą w~szczególności sposobu przetwarzania danych, zachowania aplikacji podczas generowania oraz możliwości odtworzenia środowiska uruchomieniowego.
+
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+
+\item \textbf{Poufność materiałów.} Treść scenariusza, opisy postaci i~polecenia autora mają być przetwarzane przez model uruchamiany lokalnie. Uzyskanie wariantu sceny ma być możliwe bez przesyłania tych materiałów do zewnętrznej usługi generowania tekstu.
+
+\item \textbf{Bezpieczeństwo dostępu.} Dostęp do projektu i~jego zasobów ma wymagać uwierzytelnienia oraz sprawdzenia, czy projekt należy do zalogowanego autora. Hasła mają być przechowywane w~postaci bezpiecznych skrótów, a~dane wejściowe sprawdzane po stronie serwera przed zapisem lub przekazaniem do modelu.
+
+\item \textbf{Trwałość i~spójność danych.} Ponowne otwarcie projektu ma odtwarzać ostatni zapisany stan, w~tym kolejność aktów i~scen, typy bloków oraz przypisania postaci. Przerwane lub nieudane generowanie ma pozostawiać zapisaną treść sceny w~dotychczasowym stanie. Aplikacja ma odróżniać warianty ukończone od rezultatów niekompletnego przebiegu.
+
+\item \textbf{Responsywność interfejsu.} Praca modelu ma pozwalać na przechodzenie między widokami i~sprawdzanie stanu przebiegu w~trakcie generowania. Po odświeżeniu strony lub powrocie do edytora aplikacja ma odtworzyć informację o~aktywnej operacji i~umożliwić dalsze śledzenie jej postępu.
+
+\item \textbf{Ograniczenie obciążenia.} Lokalny model ma obsługiwać jeden przebieg generowania naraz. Czas przebiegu ograniczono do 900~s, a~liczbę poprawek każdego wariantu do dwóch. Limity rozmiaru danych wejściowych i~częstotliwości żądań mają ograniczać zużycie zasobów. Ocena wydajności ma uwzględniać parametry sprzętu oraz liczbę generowanych wariantów.
+
+\item \textbf{Odporność na błędy.} Jeżeli model jest niedostępny, przekroczono limit czasu albo zapis się nie powiódł, aplikacja ma wskazać rodzaj problemu w~czytelnym komunikacie. Po błędzie lub anulowaniu generowania autor ma odzyskać możliwość pracy nad sceną i~ponowienia operacji.
+
+\item \textbf{Użyteczność i~zgodność zapisu.} Interfejs ma być dostępny w~języku polskim i~umożliwiać nawigację klawiaturą między blokami tekstu. Układ bloku w~edytorze ma odpowiadać jego roli w~scenariuszu. Podczas eksportu mają zostać zachowane polskie znaki, kolejność scen oraz podział na elementy zapisu scenariuszowego.
+
+\item \textbf{Odtwarzalność uruchomienia.} Uruchomienie aplikacji ma być możliwe w~środowisku lokalnym zgodnie z~udokumentowaną konfiguracją. Podstawowe ustawienia środowiska, w~tym połączenie z~bazą danych i~adres usługi modelu, mają być konfigurowalne bez zmiany kodu aplikacji.
+
+\end{enumerate}

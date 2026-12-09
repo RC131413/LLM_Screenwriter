@@ -2,6 +2,20 @@
 
 \section{Metodyka realizacji projektu}
 
+AgentDraft rozwijano przyrostowo. Prace dzielono na etapy, dla których można było przygotować działającą wersję funkcji i~sprawdzić jej zachowanie na przykładowym projekcie. Wyniki prób wykorzystywano do ustalania zakresu dalszych zmian. Dotyczyło to zwłaszcza generowania, w~którym przydatność odpowiedzi zależała zarówno od treści zwróconej przez model, jak i~od tego, czy tę treść można było wykorzystać w~edytorze.
+
+Najpierw przygotowano podstawy pracy nad scenariuszem, obejmujące organizację projektu, ręczną edycję i~zapisywanie scen. Na tym etapie można było sprawdzić, czy struktura dokumentu pozwala zachować odrębne elementy sceny i~odtworzyć zapisany tekst po ponownym otwarciu projektu. Ręczna edycja stała się punktem odniesienia przy włączaniu generowania. Treść utworzona przez model miała trafić do tego samego edytora i~podlegać tym samym operacjom co tekst wprowadzony przez autora.
+
+Pierwszy prototyp generowania służył do sprawdzenia, czy aplikacja może wysłać proste polecenie do lokalnego modelu i~odebrać odpowiedź. Następnie połączono generowanie z~edytorem, przekazując do modelu polecenie autora i~informacje o~bieżącej scenie. W~próbach oceniano zarówno podział odpowiedzi na elementy scenariusza, jak i~skutek zastosowania wariantu. Zdarzało się na przykład, że propozycja powtarzała fragment już zapisanej sceny. Sprawdzano wtedy oddzielnie, czy powtórzenie powstało już w~odpowiedzi modelu i~jak edytor włączał tę odpowiedź do dokumentu.
+
+Po sprawdzeniu podstawowego przebiegu prace rozszerzono o~podział zadania między agentów. Najpierw opracowywano poszczególne role i~weryfikowano, czy otrzymane wyniki nadają się do wykorzystania na następnych etapach. Następnie połączono działania agentów i~sprawdzano przekazywanie danych oraz przebieg poprawek.
+
+Testy z~symulowanymi odpowiedziami modelu umożliwiały powtarzalne wywołanie wybranych sytuacji, na przykład zwrócenie oceny kierującej scenę do poprawy. Osobno sprawdzano zapis i~odczyt danych oraz działania dostępne z~poziomu interfejsu.
+
+Próby z~uruchomionym modelem służyły sprawdzeniu całej drogi od polecenia po otrzymanie i~zastosowanie wariantu. Obejmowały rozpoczęcie pustej sceny, kontynuację istniejącego tekstu oraz generowanie kilku propozycji dla tego samego zadania. Sprawdzano też anulowanie generowania i~powrót do edytora podczas pracy modelu.
+
+Przy wybranych zmianach instrukcji zachowywano te same dane wejściowe, aby porównać, czy krótsza odpowiedź nadal zawiera potrzebne informacje i~jak zmienia się czas jej przygotowania. Przy interpretacji pomiarów uwzględniano użytą konfigurację sprzętową oraz liczbę wariantów. Przyrostowy podział prac pozwalał na bieżące sprawdzanie poszczególnych elementów systemu i ich stopniowe łączenie w spójną całość.
+
 \section{Python, Django i Django Ninja}
 
 \section{PostgreSQL i odwzorowanie danych w Django ORM}

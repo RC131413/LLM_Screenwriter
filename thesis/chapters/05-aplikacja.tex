@@ -2,7 +2,69 @@
 
 \section{Architektura systemu i podział odpowiedzialności}
 
+AgentDraft składa się z~interfejsu przeglądarkowego, serwera aplikacji, bazy danych oraz lokalnej usługi uruchamiającej model językowy. Interfejs służy do pracy ze scenariuszem, a~serwer obsługuje operacje na zapisanym projekcie i~zlecenia generowania. Moduł generowania działa w~ramach zaplecza Django i~korzysta z~usługi Ollama przez HTTP. Zależności między tymi częściami przedstawiono na rysunku~\ref{fig:architektura-agentdraft}. Strzałki wskazują kierunek inicjowania wywołań.
+
+\begin{figure}[htbp]
+    \centering
+    \begingroup
+    \small
+    \setlength{\unitlength}{1mm}
+    \begin{picture}(150,60)
+        \put(0,30){\framebox(36,16){\shortstack{Przeglądarka\\Interfejs React}}}
+        \put(53,4){\framebox(51,53){}}
+        \put(53,47){\makebox(51,8){Serwer Django}}
+        \put(57,32){\framebox(43,12){API Django Ninja}}
+        \put(57,9){\framebox(43,13){\shortstack{Moduł generowania\\Graf LangGraph}}}
+        \put(115,32){\framebox(35,12){PostgreSQL}}
+        \put(115,7){\framebox(35,16){\shortstack{Ollama\\Bielik~11B}}}
+        \thicklines
+        \put(37,38){\vector(1,0){18.5}}
+        \put(44.5,39.5){\makebox(0,0)[b]{HTTP}}
+        \put(78.5,31){\vector(0,-1){7.5}}
+        \put(105,38){\vector(1,0){8.5}}
+        \put(109.5,39.5){\makebox(0,0)[b]{ORM}}
+        \put(101,15){\vector(1,0){12.5}}
+        \put(109.5,16.5){\makebox(0,0)[b]{HTTP}}
+    \end{picture}
+    \endgroup
+    \caption{Architektura aplikacji AgentDraft (opracowanie własne)}
+    \label{fig:architektura-agentdraft}
+\end{figure}
+
+Interfejs zbudowany w~React odpowiada za prezentację biblioteki projektów i~obsługę edytora. Po otwarciu projektu pobiera dane przez API i~na ich podstawie wyświetla akty oraz sceny. Przeglądarka przechowuje bieżący stan widoku, na przykład wybór aktywnej sceny i~stan podglądu wariantu. Zmiana tekstu jest od razu widoczna w~edytorze, a~interfejs przekazuje zaktualizowaną treść do zapisu na serwerze.
+
+Serwer udostępnia operacje przez API oparte na Django Ninja. Sprawdza dane wejściowe oraz uprawnienia do projektu, po czym wykonuje operację i~zwraca wynik do przeglądarki. Dostęp do PostgreSQL odbywa się przez Django ORM. W~bazie zapisywane są zarówno dane scenariusza, takie jak akty, sceny i~profile postaci, jak i~dane związane z~generowaniem, w~tym przebiegi oraz warianty.
+
+Po przyjęciu zlecenia serwer zapisuje polecenie autora i~migawkę danych projektu potrzebnych do opracowania wybranej sceny. Stanowią one wejście do modułu generowania. Graf LangGraph koordynuje przygotowanie kontekstu, planowanie, pisanie i~ocenę tekstu. Agenci korzystają ze wspólnego modelu udostępnianego przez Ollamę. Po przygotowaniu wszystkich wariantów serwer zapisuje je wraz z~ocenami.
+
+Żądanie generowania pozostaje otwarte do zakończenia pracy. W~tym czasie przeglądarka cyklicznie wysyła osobne zapytania o~stan aktywnego przebiegu. Serwer odczytuje z~bazy zarejestrowane stany pracy agentów i~na ich podstawie wyznacza postęp. Edytor pokazuje te dane na pasku postępu i~liście etapów. Odczyt stanu z~serwera pozwala także wznowić podgląd aktywnego przebiegu po odświeżeniu strony.
+
+Po zakończeniu generowania edytor wyświetla propozycje do przejrzenia. Ich zapis pozwala wrócić do nich później. Zastosowanie wybranego wariantu jest osobną operacją, która zapisuje zmianę w~treści sceny.
+
 \section{Model danych}
+
+Model danych AgentDraft odwzorowuje strukturę scenariusza oraz zapisuje informacje o~jego powstawaniu. Punktem odniesienia jest projekt przypisany do właściciela. Jedno konto może mieć wiele projektów, a~jego ustawienia są przechowywane w~osobnym profilu powiązanym z~kontem relacją jeden do jednego. Główne powiązania między encjami przedstawiono na rysunku~\ref{fig:model-danych-agentdraft}.
+
+Projekt przechowuje tytuł, zwięzły opis pomysłu, streszczenie, gatunek oraz grupę docelową. Należą do niego akty, sceny i~profile postaci. Akt ma własny tytuł i~streszczenie, a~każda scena wskazuje akt oraz projekt, do którego należy. W~bazie numer aktu i~numer sceny są unikalne w~obrębie projektu. Pozycję w~dokumencie określa osobne pole \texttt{sort\_order}. Dzięki temu przeniesienie sceny do innego aktu może zmienić jej miejsce w~opowieści przy zachowaniu dotychczasowego numeru. Przy zapisie aplikacja sprawdza, czy wskazany akt należy do tego samego projektu co scena.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{model-danych.pdf}
+    \caption{Diagram związków encji bazy danych AgentDraft z~pominięciem wybranych kolumn technicznych (opracowanie własne)}
+    \label{fig:model-danych-agentdraft}
+\end{figure}
+
+Miejsce akcji i~pora dnia są zapisane w~oddzielnych polach nagłówka sceny. Pole \texttt{content\_text} zawiera tekst sceny, a~w~polu \texttt{editor\_metadata} zapisywana jest uporządkowana lista bloków. Każdy blok ma identyfikator, typ i~treść. Dzięki temu edytor może po ponownym otwarciu projektu odtworzyć podział na akcję, oznaczenie postaci, dialog, wskazówkę aktorską lub przejście. Cel sceny i~notatki autora trafiają do pola \texttt{ai\_metadata}. Cel wykorzystywany jako kontekst generowania można dzięki temu edytować niezależnie od właściwej treści sceny. Metadane edytora i~sceny, preferencje autora oraz dane pomocnicze generowania są przechowywane w~polach typu \texttt{JSONField}, którym w~PostgreSQL odpowiada typ \texttt{jsonb}.
+
+Profile postaci są przypisane do projektu i~zawierają między innymi ich przeszłość, cele, obawy i~sposób mówienia. Sceny i~postacie łączy relacja wiele do wielu przez model \texttt{SceneCharacter}. Rekord obsady wskazuje scenę i~postać oraz może zawierać rodzaj jej obecności i~notatki. Ograniczenie unikalności pary scena--postać zapobiega powtórzeniu tego samego przypisania. Aplikacja sprawdza też, czy postać należy do projektu danej sceny. Jeden profil może w~ten sposób służyć w~wielu scenach.
+
+Dane dotyczące generowania są zapisywane począwszy od żądania powiązanego ze sceną. Rekord \texttt{SceneGenerationRequest} przechowuje polecenie autora, nazwę modelu, parametry generowania oraz migawkę kontekstu. Zawiera ona dane projektu, bieżącej sceny i~jej obsady, a~przy generowaniu również materiał z~wcześniejszych scen. Zapis migawki pozwala sprawdzić, jaki kontekst przygotowano dla danego żądania, nawet jeżeli autor później zmieni opisy postaci albo treść scenariusza.
+
+Jednemu żądaniu może odpowiadać najwyżej jeden przebieg \texttt{GenerationRun}. Przebieg przechowuje status, czasy rozpoczęcia i~zakończenia, łączny czas wykonania oraz ewentualny komunikat błędu. Z~przebiegiem powiązane są rekordy \texttt{AgentExecution}, które opisują poszczególne wykonania agentów. Zawierają nazwę etapu, jego stan i~czas pracy oraz dodatkowe informacje, na przykład numer przygotowywanego wariantu. Powrót do etapu pisania po recenzji tworzy kolejne wykonanie tego etapu w~ramach tego samego przebiegu.
+
+Gotowa propozycja jest zapisywana jako \texttt{SceneVariant} powiązany z~przebiegiem i~sceną. Wariant ma numer unikalny w~obrębie przebiegu oraz zawiera wygenerowany tekst, bloki scenariuszowe, ocenę i~uwagi Krytyka. Dopiero zastosowanie propozycji aktualizuje bieżącą treść sceny. W~metadanych sceny aplikacja zapisuje identyfikatory bloków pochodzących z~zastosowanego wariantu. Przy późniejszej podmianie pozwala to znaleźć fragment dodany przez poprzedni wariant i~zachować pozostałą część sceny.
+
+Sposób zapisu metadanych i~relacji ma znaczenie przy usuwaniu projektu. Przeniesienie do kosza zmienia metadane projektu, dzięki czemu jego sceny i~inne powiązane dane pozostają dostępne przy przywracaniu. Trwałe usunięcie projektu uruchamia usuwanie kaskadowe zdefiniowane w~modelach Django. Obejmuje ono między innymi akty, sceny, obsadę oraz dane związanych z~nimi przebiegów generowania.
 
 \section{Konta, preferencje i aktywność użytkowników}
 

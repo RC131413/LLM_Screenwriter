@@ -10,6 +10,15 @@ from backend.agents.director import DirectorAgent, ScenePlan
 from backend.ollama import OLLAMA_BASE_URL, OLLAMA_MODEL
 
 
+OPENING_BEATS = [
+    'Marta odbiera telefon z informacją o odwołaniu ostatniego pociągu.',
+    'Marta próbuje skontaktować się z bratem, który czeka na peronie.',
+    'Marta biegnie do hali dworca, aby znaleźć informację o autobusie.',
+    'Marta zauważa brata przy kasie z mapą miasta rozłożoną na ladzie.',
+    'Marta postanawia wrócić z bratem do domu ostatnim autobusem.',
+]
+
+
 class DirectorAgentTests(SimpleTestCase):
     def setUp(self):
         self.requests = []
@@ -113,3 +122,29 @@ class DirectorAgentTests(SimpleTestCase):
         result = self.director.plan_scene(user_prompt='Zaplanuj poszukiwanie biletu.', context={})
 
         self.assertEqual(result, ['Marta szuka biletu.'])
+
+    def test_splits_combined_beats_when_the_result_has_eight_points(self):
+        earlier = ['Marta kupuje bilet.', 'Marta wychodzi z domu.', 'Na dworcu Marta sprawdza godzinę.']
+        self.reply['beats'] = [*earlier, ' '.join(OPENING_BEATS)]
+
+        result = self.director.plan_scene(user_prompt='Wymyśl początek sceny.', context={})
+
+        self.assertEqual(result, earlier + OPENING_BEATS)
+        self.assertEqual(len(self.requests), 1)
+
+    def test_preserves_abbreviations_and_initials_when_splitting(self):
+        beats = ['Marta czeka przy ul. Długiej i wypatruje prof. J. Nowaka.', *OPENING_BEATS[1:]]
+        self.reply['beats'] = [' '.join(beats)]
+
+        result = self.director.plan_scene(user_prompt='Kontynuuj.', context={})
+
+        self.assertEqual(result, beats)
+
+    def test_rejects_nine_points_after_splitting(self):
+        earlier = ['Marta kupuje bilet.', 'Marta wychodzi z domu.', 'Marta melduje się na dworcu.', 'Marta sprawdza godzinę.']
+        self.reply['beats'] = [*earlier, ' '.join(OPENING_BEATS)]
+
+        with self.assertRaisesRegex(OutputParserException, 'at most 8 items'):
+            self.director.plan_scene(user_prompt='Kontynuuj.', context={})
+
+        self.assertEqual(len(self.requests), 1)

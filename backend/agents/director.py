@@ -12,10 +12,13 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from ._model import create_local_chat_model
 
 
+MAX_BEAT_LENGTH = 220
 Beat = Annotated[str, StringConstraints(
-    strip_whitespace=True, min_length=1, max_length=220, pattern=r'^[^\r\n:"„“”«»]+$',
+    strip_whitespace=True, min_length=1, max_length=MAX_BEAT_LENGTH, pattern=r'^[^\r\n:"„“”«»]+$',
 )]
 NON_BEAT_PREFIX = re.compile(r'^(?:[-–—]|\d+[.)]\s|(?:WN|PL|INT|EXT)\.\s)', re.IGNORECASE)
+BEAT_SENTENCE_BOUNDARY = re.compile(r'(?<=[.!?])[ \t]+(?=[A-ZĄĆĘŁŃÓŚŹŻ])')
+ABBREVIATION_OR_INITIAL = re.compile(r'\b(?:(?i:al|dr|godz|im|m\.in|np|prof|św|tj|tzn|ul)|[A-ZĄĆĘŁŃÓŚŹŻ])\.$')
 
 
 class ScenePlan(BaseModel):
@@ -25,6 +28,27 @@ class ScenePlan(BaseModel):
         min_length=1, max_length=8,
         description='Krótkie, uporządkowane punkty planu po polsku, po jednym zdarzeniu w każdym.',
     )
+
+    @field_validator('beats', mode='before')
+    @classmethod
+    def split_combined_beats(cls, beats: Any) -> Any:
+        if not isinstance(beats, list):
+            return beats
+        points = []
+        for beat in beats:
+            if not isinstance(beat, str):
+                points.append(beat)
+                continue
+            beat = beat.strip()
+            start = 0
+            if len(beat) > MAX_BEAT_LENGTH and not NON_BEAT_PREFIX.match(beat):
+                for boundary in BEAT_SENTENCE_BOUNDARY.finditer(beat):
+                    if ABBREVIATION_OR_INITIAL.search(beat, start, boundary.start()):
+                        continue
+                    points.append(beat[start:boundary.start()])
+                    start = boundary.end()
+            points.append(beat[start:])
+        return points
 
     @field_validator('beats')
     @classmethod

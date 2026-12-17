@@ -68,14 +68,129 @@ Sposób zapisu metadanych i~relacji ma znaczenie przy usuwaniu projektu. Przenie
 
 \section{Konta, preferencje i aktywność użytkowników}
 
+Panel ustawień AgentDraft składa się z~zakładek \emph{Moje konto}, \emph{Preferencje AI} i~\emph{Statystyki}. Przy rejestracji autor podaje nazwę użytkownika, adres e-mail i~hasło. Serwer zakłada konto wraz z~profilem i~rozpoczyna sesję. Przy ponownym logowaniu autor podaje hasło oraz identyfikator konta, którym może być nazwa użytkownika albo adres e-mail. Aplikacja korzysta z~sesji Django, aby przypisać działania w~edytorze i~żądania dotyczące ustawień do zalogowanego autora.
+
+W~zakładce \emph{Moje konto} autor może zmienić nazwę użytkownika, nazwę wyświetlaną i~adres awatara. Z~tego miejsca można również zmienić hasło albo zakończyć sesję. Profil służy także do zapisu preferencji generowania, które są stosowane przy kolejnych zleceniach we wszystkich projektach danego autora.
+
+Formularz preferencji pisania pozwala wybrać styl opisów akcji, określić domyślny ton dialogów oraz ustawić sposób używania wskazówek aktorskich w~nawiasach. Przykładową konfigurację pokazano na rysunku~\ref{fig:preferencje-ai}. Autor może wybrać zwięzłe lub bardziej plastyczne opisy, a~ton dialogów wskazać z~listy lub opisać samodzielnie. Wskazówki aktorskie można wyłączyć lub stosować oszczędnie bądź standardowo. Domyślny ton dialogów jest punktem wyjścia dla Scenarzysty, który uwzględnia też sytuację w~scenie i~indywidualny sposób mówienia postaci.
+
+W~osobnej zakładce ustawień silnika, pokazanej na rysunku~\ref{fig:preferencje-silnika}, autor może zmienić temperaturę stosowaną przez Scenarzystę. Formularz pokazuje także nazwę modelu i~domyślny limit odpowiedzi Scenarzysty określony w~aplikacji. Przy rozpoczęciu generowania serwer pobiera aktualne preferencje konta. Ustawienia pisania przekazuje w~kontekście sceny, a~temperaturę wykorzystuje przy wywołaniu modelu przez Scenarzystę.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\linewidth]{preferencje-ai.png}
+    \caption{Ustawienia stylu pisania w~zakładce Preferencje AI (opracowanie własne)}
+    \label{fig:preferencje-ai}
+\end{figure}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.96\linewidth]{preferencje-silnika.png}
+    \caption{Preferencje silnika w~AgentDraft (opracowanie własne)}
+    \label{fig:preferencje-silnika}
+\end{figure}
+
+Zakładka \emph{Statystyki} zestawia stan projektów i~aktywność autora, co przedstawiono na rysunku~\ref{fig:statystyki-konta}. Interfejs wylicza liczby projektów, scen, słów i~postaci na podstawie danych pobranych z~serwera. Do tych zestawień wliczane są projekty aktywne i~archiwalne, a~projekty w~koszu mają osobny licznik. Liczba słów wynika z~treści bloków scenariusza. Panel pokazuje również rozkład scen według statusów \emph{Szkic}, \emph{Do sprawdzenia} i~\emph{Gotowa}.
+
+Liczby udanych i~nieudanych generowań dla poszczególnych projektów oblicza serwer na podstawie statusów zapisanych przebiegów. Jedno generowanie jest liczone jako jeden przebieg niezależnie od liczby przygotowanych wariantów. Wykres wysłanych promptów przedstawia liczbę zapisanych żądań w~poszczególnych dniach z~ostatnich siedmiu dni. Lista ostatniej aktywności łączy zdarzenia dotyczące projektów, takie jak ich otwarcie lub edycja, z~wynikami przebiegów generowania. Wyświetla do pięciu najnowszych wpisów z~nazwą projektu, rodzajem zdarzenia i~jego datą.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{statystyki-konta.png}
+    \caption{Statystyki projektów i~ostatnia aktywność autora w~AgentDraft (opracowanie własne)}
+    \label{fig:statystyki-konta}
+\end{figure}
+
 \section{Edytor i organizacja scenariusza}
 
+Po otwarciu projektu autor może przełączać się między zakładkami \emph{Scenariusz}, \emph{Struktura} i~\emph{Postacie}. Boczna lista scen pozostaje dostępna podczas pracy nad projektem. Grupuje sceny według aktów i~pozwala wyszukać je po tytule lub nagłówku. Wybór pozycji otwiera daną scenę w~edytorze, co ułatwia przechodzenie między fragmentami scenariusza.
+
+Zakładka \emph{Scenariusz} służy do edycji pojedynczej sceny. Tytuł pomaga odszukać ją w~projekcie, a~nagłówek określa miejsce akcji i~porę dnia. Autor buduje treść z~bloków akcji, oznaczeń postaci, dialogów, wskazówek aktorskich i~przejść. Typ bloku określa jego ustawienie na stronie. Oznaczenie postaci jest wyświetlane wielkimi literami, dialog i~wskazówka aktorska mają osobne wcięcia, a~przejście jest wyrównane do prawej. Na rysunku~\ref{fig:edytor-scenariusza} pokazano układ sceny i~pasek narzędzi edytora. Za jego pomocą można dodawać bloki, zmieniać ich typ i~kolejność oraz ustawić status sceny.
+
+\begin{figure}[!htb]
+    \centering
+    \fbox{\parbox[c][65mm][c]{0.94\linewidth}{\centering Miejsce na zrzut zakładki \emph{Scenariusz}}}
+    \caption{Edytor scenariusza z~listą scen i~treścią wybranej sceny (opracowanie własne)}
+    \label{fig:edytor-scenariusza}
+\end{figure}
+
+Bloki są osobnymi polami edycji, między którymi można przechodzić klawiszami strzałek. Po dojściu do granicy bloku kursor przechodzi do sąsiedniego pola w~kierunku wskazanym przez autora. Klawisz \emph{Backspace} pozwala usunąć pusty blok, gdy w~scenie są inne elementy. Edytor grupuje następujące po sobie zmiany tekstu, na przykład kolejne naciśnięcia klawisza kasowania. Dzięki temu cofnięcie może przywrócić cały usunięty w~ten sposób fragment. Zmiany pojawiają się w~widoku od razu, a~po krótkiej przerwie aplikacja przesyła je na serwer.
+
+Zakładka \emph{Struktura}, przedstawiona na rysunku~\ref{fig:struktura-scenariusza}, pokazuje zarys scenariusza w~podziale na akty. Każdy akt może mieć tytuł i~streszczenie, a~karta sceny przedstawia jej tytuł, cel i~status. Autor może dodawać akty i~sceny, zmieniać kolejność scen w~obrębie aktu oraz przenosić je między aktami. Zmiana pozycji pozwala przebudować kolejność wydarzeń przy zachowaniu przypisanego numeru sceny. Wybranie tytułu na karcie otwiera scenę do dalszej edycji.
+
+\begin{figure}[!htb]
+    \centering
+    \fbox{\parbox[c][65mm][c]{0.94\linewidth}{\centering Miejsce na zrzut zakładki \emph{Struktura}}}
+    \caption{Organizacja aktów i~scen w~widoku struktury scenariusza (opracowanie własne)}
+    \label{fig:struktura-scenariusza}
+\end{figure}
+
+Karty bohaterów edytuje się w~zakładce \emph{Postacie} (rysunek~\ref{fig:postacie}). Autor może zapisać tam między innymi rolę postaci w~opowieści, jej cele i~sposób mówienia. W~panelu kontekstu wybranej sceny można wskazać występujące w~niej postacie, zapisać cel sceny i~dodać notatki. Powiązanie z~kartami pozwala korzystać z~tych samych opisów bohaterów w~różnych scenach, również podczas przygotowywania kontekstu do generowania.
+
+\begin{figure}[!htb]
+    \centering
+    \fbox{\parbox[c][65mm][c]{0.94\linewidth}{\centering Miejsce na zrzut zakładki \emph{Postacie}}}
+    \caption{Karty bohaterów w~zakładce Postacie (opracowanie własne)}
+    \label{fig:postacie}
+\end{figure}
+
+\newpage
 \section{Eksport scenariusza}
 
+Eksport pozwala pobrać scenariusz z~otwartego projektu jako plik Fountain, Final Draft XML lub PDF. W~oknie eksportu autor wybiera format i~zatwierdza pobranie. Przed wysłaniem żądania interfejs zapisuje oczekujące zmiany w~edytorze, aby plik uwzględniał ostatnie poprawki. Serwer sprawdza dostęp do projektu, przygotowuje plik w~wybranym formacie i~zwraca go jako załącznik do pobrania. Nazwa pliku jest tworzona z~tytułu projektu i~rozszerzenia właściwego dla wybranego formatu.
+
+Trzy formaty scenariusza korzystają z~tej samej reprezentacji dokumentu przygotowanej na serwerze. Serwer odczytuje sceny według kolejności aktów i~zapisanej pozycji każdej sceny w~jej akcie. Z~miejsca akcji i~pory dnia składany jest nagłówek, po którym następują zapisane bloki akcji, postaci, dialogów, wskazówek aktorskich i~przejść. Typ bloku określa, jak eksporter ma go zapisać albo ułożyć na stronie. Jeśli wcześniejszy zapis sceny zawiera sam tekst, jego akapity są eksportowane jako opis akcji.
+
+Fountain (\texttt{.fountain}) zapisuje scenariusz w~pliku tekstowym UTF-8. Eksporter wstawia znaczniki identyfikujące elementy, między innymi kropkę przed nagłówkiem sceny i~znak \texttt{@} przed oznaczeniem postaci~\cite{fountainSyntax}. Kwestie i~wskazówki pozostają powiązane z~oznaczeniem osoby mówiącej. W~formacie Final Draft XML (\texttt{.fdx}) rolę każdego fragmentu określa typ akapitu zapisany w~strukturze XML. Do pliku dołączane są ustawienia układu strony, czcionki i~wcięć, które można wykorzystać podczas dalszej edycji w~Final Draft lub zgodnym edytorze.
+
+PDF jest składany przez bibliotekę ReportLab. Dokument ma format US Letter i~korzysta z~osadzonej czcionki Courier Prime o~rozmiarze 12~pkt, która zawiera polskie znaki. Marginesy i~wcięcia w~plikach FDX i~PDF dobrano na podstawie wytycznych Final Draft~\cite{finalDraftScreenplayMargins}. Dla tekstu akcji zastosowano lewy margines 1,5~cala i~prawy margines 1~cal. Dialogi i~wskazówki aktorskie mają osobne wcięcia, a~przejścia są wyrównywane do prawej. Nagłówki scen i~oznaczenia postaci zapisuje się wielkimi literami. Eksporter dodaje stronę tytułową i~numeruje kolejne strony właściwego scenariusza.
+
+Podczas podziału na strony eksporter uwzględnia powiązania między akapitami. Zachowuje miejsce na początek tekstu pod nagłówkiem sceny i~łączy oznaczenie postaci z~początkiem jej wypowiedzi. Jeśli długa kwestia obejmuje kolejne strony, na końcu strony pojawia się oznaczenie \texttt{(MORE)}, a~na następnej powtórzone oznaczenie postaci z~dopiskiem \texttt{(CONT'D)}.
+
+Okno eksportu pozwala również pobrać dane projektu w~formacie JSON. W~tym przypadku interfejs po zapisaniu zmian ponownie pobiera bieżące dane projektu i~tworzy z~nich plik. Obejmuje on między innymi akty, sceny, karty postaci i~metadane edytora. Można w~ten sposób zachować kopię danych projektu do odczytu lub dalszego przetwarzania poza AgentDraft.
+
 \section{Wieloagentowy proces generowania scen}
+
+Proces generowania przygotowuje warianty wybranej sceny przy użyciu modelu językowego wspólnego dla wszystkich agentów i~udostępnianego lokalnie przez usługę Ollama. Graf LangGraph uruchamia najpierw Archiwistę, a~następnie dla każdego wariantu kolejno Reżysera, Scenarzystę i~Krytyka. Gdy Krytyk zgłosi potrzebę zmian, graf może ponownie uruchomić Scenarzystę i~Krytyka w~granicach ustalonego limitu poprawek. Gotowe warianty są zapisywane jako propozycje, a~tekst wariantu trafia do treści sceny dopiero po jego zastosowaniu przez autora. Szczegóły poszczególnych etapów i~przepływu omawiają podrozdziały 5.6.1--5.6.7.
+
 \subsection{Przygotowanie kontekstu i zapis danych wejściowych}
+
+Generowanie rozpoczyna się od wskazania sceny, wpisania polecenia i~wybrania liczby wariantów. Przed wysłaniem żądania interfejs kończy zapis oczekujących zmian w~projekcie, aby serwer mógł odczytać bieżącą wersję sceny. Przeglądarka przekazuje identyfikator sceny, polecenie autora, liczbę wariantów oraz nadany przez siebie identyfikator żądania. Serwer rozpoznaje po nim ponowne przesłanie tego samego żądania, a~interfejs używa go przy śledzeniu postępu i~anulowaniu przebiegu. Po sprawdzeniu dostępu do sceny serwer pobiera dane kontekstu z~bazy.
+
+Migawka łączy dane projektu, aktu i~sceny. Z~projektu serwer pobiera logline, streszczenie, gatunek i~grupę docelową, a~z~aktu jego tytuł i~streszczenie. Dane sceny obejmują tytuł, miejsce akcji, porę dnia, zapisaną treść, metadane edytora oraz cel sceny i~notatki autora. Na podstawie przypisanej obsady serwer dołącza opisy postaci, w~tym ich przeszłość, cele i~sposób mówienia, wraz z~informacjami o~ich obecności w~scenie. Z~profilu zalogowanego autora pobiera preferencje pisania i~ustawienia silnika.
+
+Migawka obejmuje też fragmenty wcześniejszych scen z~tego samego projektu. Serwer wybiera co najwyżej trzy najbliższe wcześniejsze sceny z~zapisaną treścią, kierując się kolejnością aktów i~scen. Przy jednakowej pozycji o~kolejności decydują numery aktów lub scen. Dla każdej wybranej sceny serwer zachowuje numer, tytuł, miejsce i~porę dnia oraz do 1200 znaków z~końca tekstu. Fragmenty zapisuje w~kolejności ich występowania w~scenariuszu. Końcówki scen pomagają nawiązać do ich rozstrzygnięć, a~ograniczenie liczby i~długości fragmentów zmniejsza ilość tekstu zajmującego okno kontekstu.
+
+Serwer zapisuje migawkę w~polu \texttt{context\_snapshot} rekordu żądania. W~tym samym rekordzie zapisuje polecenie autora, identyfikator modelu i~parametry generowania. Temperatura Scenarzysty pochodzi z~preferencji autora, a~domyślny limit odpowiedzi wynosi 2048~tokenów i~jest określony w~aplikacji. W~tej samej transakcji powstaje powiązany rekord \texttt{GenerationRun} ze statusem \texttt{running}. W~metadanych przebiegu zapisywana jest wybrana liczba wariantów.
+
+Migawka zachowuje metadane edytora wraz z~blokami. Treść sceny trafia do modelu w~postaci tekstu, który aplikacja odtwarza z~bloków, gdy pole tekstu jest puste. Jeżeli oba zapisy zawierają różną treść, model otrzymuje dodatkowo bloki bez identyfikatorów, co pozwala zachować informacje z~obu wersji. Polecenie i~migawka stanowią podstawę wejścia do grafu. Wszystkie warianty jednego przebiegu korzystają z~tej samej zapisanej migawki.
+
 \subsection{Archiwista i opracowanie kontekstu fabuły}
+
+Archiwista otrzymuje polecenie autora i~dane z~migawki obejmujące projekt, akt, bieżącą scenę oraz karty przypisanych postaci. Historia w~migawce zawiera końcowe fragmenty zapisanej treści wcześniejszych scen. Ich streszczenia powstają dopiero na tym etapie. Treść przekazanych scen jest źródłem informacji o~zdarzeniach, które już zaszły, a~polecenie autora, cel sceny i~streszczenie aktu pomagają ocenić przydatność tych informacji dla bieżącej sceny. Jeśli wcześniejszych scen nie ma, Archiwista nadal przetwarza dostępne dane, a~lista streszczeń wcześniejszych scen pozostaje pusta.
+
+Domyślny limit odpowiedzi Archiwisty wynosi 1024~tokeny, a~temperaturę modelu ustawiono na 0. Odpowiedź JSON zawiera cztery listy. Pole \texttt{characters} zawiera skrócone profile postaci, a~\texttt{previous\_scenes} streszczenia wraz z~numerami scen. Pole \texttt{continuity\_facts} obejmuje fakty ważne dla ciągłości fabuły, a~\texttt{open\_threads} nierozwiązane wątki. Instrukcja zaleca zwykle do 20~słów na profil, do 12~słów na streszczenie, 2--4 fakty i~1--2 wątki. Walidacja strukturalna sprawdza obecność pól, typy danych, niepustość wartości tekstowych i~dodatnie numery scen. Aplikacja odrzuca całą odpowiedź, jeśli nie przejdzie ona tej walidacji lub zawiera numer sceny spoza migawki. Kontekst zastępczy zawiera opisy złożone z~pól źródłowych kart postaci oraz końcowe fragmenty wcześniejszych scen. Listy faktów i~wątków pozostają wtedy puste. Z~poprawnej odpowiedzi aplikacja odfiltrowuje profile spoza przypisanej obsady.
+
+Wynik Archiwisty jest przechowywany jedynie w~pamięci na czas przebiegu, jako część stanu grafu. W~bazie zapisywane są metadane wykonania etapu, w~tym status i~czas trwania. Reżyser, Scenarzysta i~Krytyk otrzymują wszystkie cztery listy Archiwisty, łącznie z~faktami ważnymi dla ciągłości fabuły i~nierozwiązanymi wątkami. Skrócone profile i~streszczenia zastępują pełne karty postaci oraz źródłowe fragmenty wcześniejszych scen. Skrócenie tych danych zmniejsza udział informacji pobocznych i~oszczędza miejsce w~oknie kontekstu o~rozmiarze 4096~tokenów, stosowanym w~każdym wywołaniu modelu. Ma to znaczenie zwłaszcza przy kilku wariantach i~kolejnych poprawkach. Dane projektu, aktu i~bieżącej sceny oraz pełna lista nazw postaci przypisanych do sceny pochodzą bezpośrednio z~migawki i~są niezależne od wyniku Archiwisty.
+
+Wszystkie warianty jednego przebiegu powstają na podstawie tej samej migawki i~tego samego polecenia. Archiwista opracowuje więc kontekst przy pierwszym wariancie. Przy kolejnych wariantach jego wynik jest przekazywany w~stanie początkowym grafu, który przechodzi od razu do Reżysera.
+
 \subsection{Reżyser i planowanie przebiegu sceny}
+
+Reżyser przygotowuje plan pojedynczej sceny na podstawie polecenia autora i~kontekstu przekazanego przez graf. Otrzymuje dane projektu, aktu i~bieżącej sceny, w~tym jej treść, miejsce, porę dnia oraz zapisany cel. Kontekst obejmuje także opracowanie Archiwisty i~pełną listę nazw przypisanych postaci. W~danych wejściowych znajduje się również wskazówka dotycząca podejścia do danego wariantu, przypisana przez aplikację przed uruchomieniem grafu.
+
+Model układa robocze punkty w~kolejności wydarzeń. Każdy opisuje jedno zdarzenie, odkrycie albo decyzję, a~kolejne punkty wynikają z~poprzednich. Przy kontynuacji model wychodzi od ostatniego ustalonego zdarzenia, uwzględniając miejsce, czas i~stan wiedzy postaci. Plan zamyka rezultat sceny albo decyzja wyznaczająca następny krok.
+
+Reżyser zwraca obiekt JSON zawierający wyłącznie listę \texttt{beats}. Instrukcja sugeruje od 3 do 6 punktów i~dopuszcza krótszy plan dla prostej sceny. Schemat wymaga od 1 do 8 punktów tekstowych. Jedyną normalizacją tekstu punktu jest usunięcie skrajnych białych znaków na początku walidacji. Następnie długość każdego punktu jest sprawdzana w~zakresie od 1 do 220~znaków. Jeżeli choć jeden punkt po tej operacji przekracza limit, walidacja odrzuca cały plan.
+
+W~treści punktów niedozwolone są znaki końca wiersza CR i~LF, dwukropki oraz podwójne cudzysłowy proste, typograficzne i~ostrokątne. Walidator odrzuca też punkty rozpoczynające się od łącznika lub myślnika, od numeru zakończonego kropką albo nawiasem zamykającym oraz od oznaczenia \texttt{WN.}, \texttt{PL.}, \texttt{INT.} lub \texttt{EXT.}, niezależnie od wielkości liter. W~dwóch ostatnich przypadkach po takim prefiksie musi wystąpić biały znak. Reguły ograniczają zapis gotowych kwestii, etykiet postaci i~wielowierszowych fragmentów scenariusza w~miejscu przeznaczonym na krótkie punkty planu.
+
+Jeżeli kompletny JSON trafi do walidacji i~narusza jej reguły, aplikacja oznacza etap Reżysera i~cały przebieg jako nieudane, a~żaden wariant tego przebiegu nie zostaje zapisany. Interfejs otrzymuje informację o~błędzie formatu odpowiedzi, a~kolejna próba wymaga nowego żądania autora.
+
+Domyślny limit odpowiedzi Reżysera wynosi 1024~tokeny przy temperaturze 0. Gdy odpowiedź zatrzyma się na limicie tokenów, a~odebrane dane nie tworzą obiektu JSON z~wymaganymi polami, klient ponawia wywołanie z~limitem 2048~tokenów. Po pomyślnej walidacji graf przechowuje listę \texttt{beats} w~pamięci na czas przebiegu i~przekazuje ją Scenarzyście wraz z~poleceniem autora i~kontekstem fabuły. W~bazie zapisywane są metadane wykonania etapu, w~tym jego status, czas trwania i~parametry wywołań modelu.
+
+Reżyser układa plan osobno dla każdego wariantu, aby uwzględnić przypisaną mu wskazówkę już przy ustalaniu kolejności zdarzeń. Sposób różnicowania wariantów opisano w~podrozdziale 5.6.7. Gdy Krytyk kieruje tekst do poprawy, Scenarzysta korzysta z~planu przygotowanego wcześniej dla tego samego wariantu.
+
 \subsection{Scenarzysta i tworzenie tekstu scenariusza}
 \subsection{Krytyk i ocena wygenerowanej sceny}
 \subsection{Przepływ w LangGraph i ograniczona pętla poprawek}

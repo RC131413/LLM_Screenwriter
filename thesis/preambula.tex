@@ -42,11 +42,13 @@
 \setcounter{tocdepth}{2}
 
 \usepackage{caption}
+\DeclareCaptionType[within=none]{listing}[Listing][Spis listingów]
 \newfontfamily\CaptionFont{Times New Roman}
 \DeclareCaptionFont{thesiscaption}{\CaptionFont\fontsize{10}{12}\selectfont}
 \captionsetup{font={thesiscaption,it}, labelfont=it, justification=centering, singlelinecheck=false, labelsep=period}
 \captionsetup*[table]{position=top}
 \captionsetup*[figure]{position=bottom}
+\captionsetup*[listing]{position=top}
 \counterwithout{figure}{chapter}
 \counterwithout{table}{chapter}
 \addto\captionspolish{
@@ -54,6 +56,13 @@
   \renewcommand{\tablename}{Tabela}
   \renewcommand{\bibname}{Literatura}
 }
+
+\newsavebox{\ListingCodeBox}
+\newenvironment{listingcode}
+  {\begin{lrbox}{\ListingCodeBox}
+   \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+   \small\setlength{\topsep}{0pt}}
+  {\end{minipage}\end{lrbox}\noindent\fbox{\usebox{\ListingCodeBox}}\par}
 
 \newenvironment{trescstreszczenia}
   {\begingroup\fontsize{11}{13}\selectfont}

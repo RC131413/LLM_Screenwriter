@@ -151,7 +151,7 @@ Okno eksportu pozwala również pobrać dane projektu w~formacie JSON. W~tym prz
 
 \section{Wieloagentowy proces generowania scen}
 
-Proces generowania przygotowuje warianty wybranej sceny przy użyciu modelu językowego wspólnego dla wszystkich agentów i~udostępnianego lokalnie przez usługę Ollama. Graf LangGraph uruchamia najpierw Archiwistę, a~następnie dla każdego wariantu kolejno Reżysera, Scenarzystę i~Krytyka. Gdy Krytyk zgłosi potrzebę zmian, graf może ponownie uruchomić Scenarzystę i~Krytyka w~granicach ustalonego limitu poprawek. Gotowe warianty są zapisywane jako propozycje, a~tekst wariantu trafia do treści sceny dopiero po jego zastosowaniu przez autora. Szczegóły poszczególnych etapów i~przepływu omawiają podrozdziały 5.6.1--5.6.7.
+Proces generowania przygotowuje warianty wybranej sceny przy użyciu modelu językowego wspólnego dla wszystkich agentów i~udostępnianego lokalnie przez usługę Ollama. Graf LangGraph uruchamia najpierw Archiwistę, a~następnie dla każdego wariantu kolejno Reżysera, Scenarzystę i~Krytyka. Gdy Krytyk zgłosi potrzebę zmian, graf może ponownie uruchomić Scenarzystę i~Krytyka w~granicach ustalonego limitu poprawek. Gotowe warianty są zapisywane jako propozycje, a~tekst wariantu trafia do treści sceny dopiero po jego zastosowaniu przez autora. Szczegóły poszczególnych etapów i~przepływu omawiają podrozdziały 5.6.1--5.6.8.
 
 \subsection{Przygotowanie kontekstu i zapis danych wejściowych}
 
@@ -171,7 +171,7 @@ Archiwista otrzymuje polecenie autora i~dane z~migawki obejmujące projekt, akt,
 
 Domyślny limit odpowiedzi Archiwisty wynosi 1024~tokeny, a~temperaturę modelu ustawiono na 0. Odpowiedź JSON zawiera cztery listy. Pole \texttt{characters} zawiera skrócone profile postaci, a~\texttt{previous\_scenes} streszczenia wraz z~numerami scen. Pole \texttt{continuity\_facts} obejmuje fakty ważne dla ciągłości fabuły, a~\texttt{open\_threads} nierozwiązane wątki. Instrukcja zaleca zwykle do 20~słów na profil, do 12~słów na streszczenie, 2--4 fakty i~1--2 wątki. Walidacja strukturalna sprawdza obecność pól, typy danych, niepustość wartości tekstowych i~dodatnie numery scen. Aplikacja odrzuca całą odpowiedź, jeśli nie przejdzie ona tej walidacji lub zawiera numer sceny spoza migawki. Kontekst zastępczy zawiera opisy złożone z~pól źródłowych kart postaci oraz końcowe fragmenty wcześniejszych scen. Listy faktów i~wątków pozostają wtedy puste. Z~poprawnej odpowiedzi aplikacja odfiltrowuje profile spoza przypisanej obsady.
 
-Wynik Archiwisty jest przechowywany jedynie w~pamięci na czas przebiegu, jako część stanu grafu. W~bazie zapisywane są metadane wykonania etapu, w~tym status i~czas trwania. Reżyser, Scenarzysta i~Krytyk otrzymują wszystkie cztery listy Archiwisty, łącznie z~faktami ważnymi dla ciągłości fabuły i~nierozwiązanymi wątkami. Skrócone profile i~streszczenia zastępują pełne karty postaci oraz źródłowe fragmenty wcześniejszych scen. Skrócenie tych danych zmniejsza udział informacji pobocznych i~oszczędza miejsce w~oknie kontekstu o~rozmiarze 4096~tokenów, stosowanym w~każdym wywołaniu modelu. Ma to znaczenie zwłaszcza przy kilku wariantach i~kolejnych poprawkach. Dane projektu, aktu i~bieżącej sceny oraz pełna lista nazw postaci przypisanych do sceny pochodzą bezpośrednio z~migawki i~są niezależne od wyniku Archiwisty.
+Wynik Archiwisty jest przechowywany jedynie w~pamięci na czas przebiegu, jako część stanu grafu. W~bazie zapisywane są metadane wykonania etapu, w~tym status i~czas trwania. Reżyser, Scenarzysta i~Krytyk otrzymują wszystkie cztery listy Archiwisty, łącznie z~faktami ważnymi dla ciągłości fabuły i~nierozwiązanymi wątkami. Skrócone profile i~streszczenia zastępują pełne karty postaci oraz źródłowe fragmenty wcześniejszych scen. Graf dołącza do skróconego profilu oryginalny profil głosu, jeśli do nazwy pasuje dokładnie jedna karta i~zawiera ona dane o~sposobie mówienia. Skrócenie tych danych zmniejsza udział informacji pobocznych i~oszczędza miejsce w~oknie kontekstu o~rozmiarze 4096~tokenów, stosowanym w~każdym wywołaniu modelu. Ma to znaczenie zwłaszcza przy kilku wariantach i~kolejnych poprawkach. Dane projektu, aktu i~bieżącej sceny oraz pełna lista nazw postaci przypisanych do sceny pochodzą bezpośrednio z~migawki i~są niezależne od wyniku Archiwisty.
 
 Wszystkie warianty jednego przebiegu powstają na podstawie tej samej migawki i~tego samego polecenia. Archiwista opracowuje więc kontekst przy pierwszym wariancie. Przy kolejnych wariantach jego wynik jest przekazywany w~stanie początkowym grafu, który przechodzi od razu do Reżysera.
 
@@ -181,21 +181,215 @@ Reżyser przygotowuje plan pojedynczej sceny na podstawie polecenia autora i~kon
 
 Model układa robocze punkty w~kolejności wydarzeń. Każdy opisuje jedno zdarzenie, odkrycie albo decyzję, a~kolejne punkty wynikają z~poprzednich. Przy kontynuacji model wychodzi od ostatniego ustalonego zdarzenia, uwzględniając miejsce, czas i~stan wiedzy postaci. Plan zamyka rezultat sceny albo decyzja wyznaczająca następny krok.
 
-Reżyser zwraca obiekt JSON zawierający wyłącznie listę \texttt{beats}. Instrukcja sugeruje od 3 do 6 punktów i~dopuszcza krótszy plan dla prostej sceny. Schemat wymaga od 1 do 8 punktów tekstowych. Jedyną normalizacją tekstu punktu jest usunięcie skrajnych białych znaków na początku walidacji. Następnie długość każdego punktu jest sprawdzana w~zakresie od 1 do 220~znaków. Jeżeli choć jeden punkt po tej operacji przekracza limit, walidacja odrzuca cały plan.
+Reżyser zwraca obiekt JSON zawierający wyłącznie listę \texttt{beats}. Instrukcja sugeruje od 3 do 6 punktów i~dopuszcza krótszy plan dla prostej sceny. Po odczytaniu JSON-a, przed sprawdzeniem ograniczeń listy i~jej elementów przez Pydantic, aplikacja usuwa skrajne białe znaki. Dzieli punkty dłuższe niż 220~znaków, których początek spełnia reguły zapisu planu. Granicę podziału wyznacza ciąg spacji lub tabulatorów między kropką, pytajnikiem lub wykrzyknikiem a~wielką literą. Mechanizm pomija granice po rozpoznawanych skrótach i~inicjałach. Podział odbywa się w~kodzie aplikacji bez ponownego wywołania modelu. Walidator wymaga od 1 do 8 punktów tekstowych o~długości od 1 do 220~znaków. Cały plan jest odrzucany, gdy lista przekracza 8~punktów, któryś punkt nadal przekracza 220~znaków z~powodu braku odpowiedniej granicy podziału lub dane naruszają pozostałe reguły schematu.
 
-W~treści punktów niedozwolone są znaki końca wiersza CR i~LF, dwukropki oraz podwójne cudzysłowy proste, typograficzne i~ostrokątne. Walidator odrzuca też punkty rozpoczynające się od łącznika lub myślnika, od numeru zakończonego kropką albo nawiasem zamykającym oraz od oznaczenia \texttt{WN.}, \texttt{PL.}, \texttt{INT.} lub \texttt{EXT.}, niezależnie od wielkości liter. W~dwóch ostatnich przypadkach po takim prefiksie musi wystąpić biały znak. Reguły ograniczają zapis gotowych kwestii, etykiet postaci i~wielowierszowych fragmentów scenariusza w~miejscu przeznaczonym na krótkie punkty planu.
+W~treści punktów niedozwolone są znaki końca wiersza CR i~LF, dwukropki oraz podwójne cudzysłowy proste, typograficzne i~ostrokątne. Walidator odrzuca też punkty rozpoczynające się od łącznika lub myślnika, od numeru zakończonego kropką albo nawiasem zamykającym oraz od oznaczenia \texttt{WN.}, \texttt{PL.}, \texttt{INT.} lub \texttt{EXT.}, niezależnie od wielkości liter. W~dwóch ostatnich przypadkach po takim prefiksie musi wystąpić biały znak. Reguły ograniczają zapis gotowych kwestii, etykiet postaci, nagłówków scen, list punktowanych i~numerowanych oraz wielowierszowych fragmentów scenariusza w~miejscu przeznaczonym na krótkie punkty planu.
 
-Jeżeli kompletny JSON trafi do walidacji i~narusza jej reguły, aplikacja oznacza etap Reżysera i~cały przebieg jako nieudane, a~żaden wariant tego przebiegu nie zostaje zapisany. Interfejs otrzymuje informację o~błędzie formatu odpowiedzi, a~kolejna próba wymaga nowego żądania autora.
+Jeżeli plan nie przejdzie walidacji lub błąd składni uniemożliwi odczyt JSON-a z~odpowiedzi zakończonej bez ucięcia na limicie tokenów, aplikacja oznacza etap Reżysera i~cały przebieg jako nieudane. Żaden wariant tego przebiegu nie zostaje zapisany. Interfejs otrzymuje informację o~błędzie formatu odpowiedzi, a~kolejna próba wymaga nowego żądania autora.
 
 Domyślny limit odpowiedzi Reżysera wynosi 1024~tokeny przy temperaturze 0. Gdy odpowiedź zatrzyma się na limicie tokenów, a~odebrane dane nie tworzą obiektu JSON z~wymaganymi polami, klient ponawia wywołanie z~limitem 2048~tokenów. Po pomyślnej walidacji graf przechowuje listę \texttt{beats} w~pamięci na czas przebiegu i~przekazuje ją Scenarzyście wraz z~poleceniem autora i~kontekstem fabuły. W~bazie zapisywane są metadane wykonania etapu, w~tym jego status, czas trwania i~parametry wywołań modelu.
 
 Reżyser układa plan osobno dla każdego wariantu, aby uwzględnić przypisaną mu wskazówkę już przy ustalaniu kolejności zdarzeń. Sposób różnicowania wariantów opisano w~podrozdziale 5.6.7. Gdy Krytyk kieruje tekst do poprawy, Scenarzysta korzysta z~planu przygotowanego wcześniej dla tego samego wariantu.
 
 \subsection{Scenarzysta i tworzenie tekstu scenariusza}
+
+Graf przekazuje Scenarzyście uporządkowaną listę \texttt{beats} przygotowaną przez Reżysera, polecenie autora i~kontekst sceny. Kontekst obejmuje zapisaną treść bieżącej sceny, opracowanie Archiwisty, obsadę oraz wskazówkę dotyczącą danego wariantu. Model rozwija punkty planu w~podanej kolejności, zapisując po polsku fragment jednej sceny. Przy kontynuacji uwzględnia ostatnie wydarzenia, ustalone miejsce i~porę dnia oraz dotychczasową wiedzę postaci.
+
+Odpowiedź ma postać obiektu JSON z~niepustą listą \texttt{blocks}. Element \texttt{action} zawiera pola \texttt{type} i~\texttt{text}, w~którym model opisuje widoczne działania lub otoczenie w~trzeciej osobie i~czasie teraźniejszym. Element \texttt{speech} zawiera pola \texttt{type}, \texttt{speaker}, \texttt{spoken\_text} i~\texttt{parenthetical}, określające typ elementu, mówiącą postać, treść kwestii i~wskazówkę aktorską. Gdy wskazówka jest zbędna, jej pole przyjmuje wartość \texttt{null}. Instrukcja wymaga wypowiedzi, gdy plan przewiduje rozmowę. Przy przypisanej obsadzie nazwa mówiącego musi należeć do tej listy, a~przy pustej obsadzie schemat dopuszcza dowolną niepustą nazwę do 150~znaków. Schemat wymaga pola \texttt{heading} wyłącznie wtedy, gdy scena nie ma treści ani w~tekście, ani w~blokach edytora, a~jej miejsce i~pora dnia są puste. Nagłówek zawiera pola \texttt{location\_type} z~oznaczeniem \texttt{WN.} lub \texttt{PL.}, \texttt{location\_heading} z~nazwą miejsca oraz \texttt{time\_of\_day} z~porą dnia.
+
+Aplikacja zamienia preferencje pisania zapisane w~migawce na instrukcje dla modelu. Określają one, czy opisy akcji mają być zwięzłe i~rzeczowe, czy bardziej plastyczne, oraz wskazują domyślny ton dialogów. W~doborze tonu pierwszeństwo mają polecenie autora i~indywidualny sposób mówienia postaci. Wskazówki aktorskie można wyłączyć, stosować oszczędnie albo dopuszczać w~istotnych momentach dialogu. Tryb wyłączenia usuwa z~nowego fragmentu również wskazówki, które model zwrócił mimo przekazanej instrukcji. Temperatura jest osobnym parametrem wywołania modelu. Domyślnie wynosi 0{,}7, a~autor może wybrać wartość od 0 do 1 z~krokiem 0{,}1. Domyślny limit odpowiedzi wynosi 2048~tokenów zarówno przy pisaniu wariantu, jak i~przy poprawkach po ocenie Krytyka. Gdy limit utnie odpowiedź, zanim powstanie obiekt JSON z~wymaganymi polami, klient ponawia wywołanie raz z~limitem 4096~tokenów.
+
+Po walidacji odpowiedzi aplikacja przekształca elementy modelu w~bloki edytora z~odrębnymi identyfikatorami. Element akcji staje się blokiem akcji, a~wypowiedź jest rozdzielana na nazwę postaci zapisaną wielkimi literami, ewentualną wskazówkę w~nawiasie i~blok dialogu. Przy kontynuacji aplikacja porównuje początek propozycji z~końcówką zapisanej sceny słowo w~słowo, pomijając wielkość liter, i~usuwa najdłuższy zgodny fragment obejmujący co najmniej dwa wyrazy. Gdy tekst złożony wyłącznie z~zapisanych bloków akcji różni się od pełnej treści sceny, aplikacja porównuje jego końcówkę także z~początkowymi blokami akcji propozycji. Jeśli po usunięciu powtórzeń propozycja jest pusta, przebieg kończy się błędem przed zapisem wariantów, a~kolejna próba wymaga nowego zlecenia autora.
+
+Jeśli odpowiedź zawiera przejście do kolejnej sceny, na przykład dodatkowy nagłówek w~bloku akcji, albo blok akcji dłuższy niż 600~znaków, graf jednokrotnie ponawia pisanie z~instrukcją poprawy formatu. Pozostałe błędy walidacji, błąd odczytu JSON-a niezwiązany z~wyczerpaniem limitu tokenów lub nieudana korekta formatu kończą cały przebieg przed zapisem wariantów.
+
+Graf dopuszcza najwyżej dwie poprawki tekstu jednego wariantu po ocenie Krytyka. Przy każdej poprawce Scenarzysta ponownie otrzymuje to samo polecenie, kontekst i~plan. Dodatkowe dane obejmują poprzedni tekst wariantu, komentarz Krytyka i~listę uwag oznaczonych jako wymagające poprawy. Instrukcja poleca przeredagować cały poprzedni fragment z~uwzględnieniem tych uwag i~zachować poprawne partie tekstu.
+
+Scenarzysta zwraca grafowi tekst, bloki edytora i~ewentualny nagłówek. Do Krytyka trafia tekst z~nagłówkiem, jeśli go wygenerowano, oraz kontekst zawierający plan sceny. Status, czas trwania i~parametry wywołań modelu są zapisywane w~bazie jako metadane wykonania etapu. Na końcu przebiegu aplikacja zapisuje bloki i~ewentualny nagłówek w~metadanych wariantu, a~jego treść tekstową składa z~samych bloków.
+
 \subsection{Krytyk i ocena wygenerowanej sceny}
+
+Krytyk otrzymuje tekst przygotowany przez Scenarzystę wraz z~nagłówkiem, jeśli powstał w~trakcie generowania. Graf przekazuje też polecenie autora i~kontekst zawierający plan Reżysera, ustalenia Archiwisty, dane bieżącej sceny oraz preferencje pisania. Cel sceny jest przekazywany dodatkowo w~polu \texttt{scene\_goal}, aby model mógł odnieść ocenę wprost do oczekiwanego rezultatu bieżącej sceny. Ocena dotyczy jednego wariantu w~jego bieżącej wersji. Model pracuje z~temperaturą 0 i~domyślnym limitem odpowiedzi 1024~tokenów.
+
+Instrukcja nakazuje sprawdzić, czy wariant realizuje polecenie i~cel sceny oraz zachowuje kolejność istotnych zdarzeń z~planu. Model ocenia też ciągłość fabuły, zgodność decyzji, reakcji i~sposobu mówienia postaci z~ich profilem oraz poprawność zapisu scenariuszowego. Przy ocenie stylu uwzględnia preferencje autora i~indywidualny głos postaci. Wynik punktowy ustala model na podstawie tych kryteriów. Schemat wymaga, aby pole \texttt{score} zawierało liczbę całkowitą od 0 do 10. W~polu \texttt{feedback} model krótko opisuje realizację celu sceny i~podaje najważniejszy wniosek z~oceny.
+
+Pole \texttt{findings} zawiera do czterech uwag, a~gdy model nie wykryje problemów, lista może być pusta. Każda uwaga obejmuje kategorię \texttt{category}, ważność \texttt{severity}, opis problemu \texttt{issue} i~propozycję poprawki \texttt{suggestion}. Kategorie odnoszą się do postaci, ciągłości fabuły, zgodności z~poleceniem albo formatu scenariusza. Pola tekstowe muszą być niepuste po usunięciu skrajnych białych znaków, a~ich zwięzłość określa instrukcja dla modelu. Instrukcja przypisuje oznaczenie \texttt{required} istotnym sprzecznościom lub naruszeniom wymagań, a~oznaczenie \texttt{advisory} sugestiom redakcyjnym. Modele Pydantic i~regułę obliczania pola \texttt{needs\_revision} przedstawiono w~listingu~\ref{lst:critic-revision}.
+
+\medskip\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=listing}
+\caption{Schemat oceny Krytyka i reguła kierowania wariantu do poprawy}
+\label{lst:critic-revision}
+\begin{listingcode}
+\footnotesize
+\begin{verbatim}
+class SceneFinding(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid', str_strip_whitespace=True, str_min_length=1
+    )
+    category: Literal[
+        'character', 'continuity', 'prompt_alignment', 'screenplay_format'
+    ]
+    severity: Literal['required', 'advisory']
+    issue: str = Field(
+        description='Jeden konkretny problem z krótkim przykładem, '
+                    'w jednym zdaniu.'
+    )
+    suggestion: str = Field(
+        description='Jedna konkretna poprawka w krótkim zdaniu, '
+                    'bez przepisywania sceny.'
+    )
+
+class SceneReview(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid', str_strip_whitespace=True, str_min_length=1
+    )
+    score: int = Field(ge=0, le=10)
+    feedback: str = Field(
+        description='Krótka ocena po polsku: czy zrealizowano konkretny '
+                    'cel sceny oraz najważniejszy wniosek; bez listy porad.'
+    )
+    findings: list[SceneFinding] = Field(max_length=4)
+
+    @computed_field
+    @property
+    def needs_revision(self) -> bool:
+        return any(
+            finding.severity == 'required' for finding in self.findings
+        )
+\end{verbatim}
+\end{listingcode}
+\end{minipage}\par\medskip
+
+Gdy limit utnie odpowiedź przed uzyskaniem obiektu JSON z~wymaganymi polami, klient ponawia wywołanie raz z~limitem 2048~tokenów. Jeśli po zwykłym zakończeniu odpowiedzi parser nie odczyta JSON-a lub dane naruszą schemat, błąd formatu kończy etap Krytyka i~cały przebieg przed zapisem wariantów. Przebieg kończy się błędem także wtedy, gdy ponowiona odpowiedź zostanie ucięta i~pozostanie niekompletna.
+
+Wynik punktowy służy do prezentacji oceny, a~graf decyduje o~powrocie do Scenarzysty na podstawie wymaganych uwag i~licznika poprawek. Gdy przynajmniej jedna uwaga ma oznaczenie \texttt{required} i~licznik poprawek jest mniejszy niż dwa, graf przekazuje Scenarzyście poprzedni tekst, komentarz Krytyka i~wyłącznie uwagi typu \texttt{required}. Wariant bez wymaganych uwag otrzymuje status \texttt{accepted}. Jeśli takie uwagi pozostają po dwóch poprawkach, graf kończy pracę nad wariantem ze statusem \texttt{revision\_limit\_reached} i~zachowuje ostatnią wersję wraz z~jej oceną.
+
+Każda ocena Krytyka ma osobny rekord wykonania etapu ze statusem i~czasem trwania. Parametry poszczególnych prób wywołania modelu, w~tym ponowienia, trafiają do dziennika tego rekordu. Po zakończeniu przebiegu wynik końcowej oceny trafia do rekordu wariantu. Punkty i~komentarz są zapisywane w~osobnych polach, a~metadane wariantu zawierają listę uwag, informację o~potrzebie poprawy, status oceny i~liczbę poprawek. Autor może przejrzeć ocenę przed podjęciem decyzji o~zastosowaniu wariantu.
+
 \subsection{Przepływ w LangGraph i ograniczona pętla poprawek}
+
+Graf LangGraph prowadzi generowanie jednego wariantu na podstawie stanu zawierającego na wejściu polecenie autora i~kontekst sceny. Węzły zwracają aktualizacje obejmujące między innymi opracowanie Archiwisty, plan, tekst i~bloki scenariusza oraz ocenę Krytyka. LangGraph włącza je do wewnętrznego stanu udostępnianego kolejnym węzłom. Serwer odbiera te aktualizacje ze strumienia grafu i~scala je we własnej kopii stanu, z~której korzysta przy rejestrowaniu etapów i~zebraniu wyniku wariantu. Przejścia między węzłami przedstawiono na rysunku~\ref{fig:langgraph-przeplyw}.
+
+\begin{figure}[htbp]
+    \centering
+    \begingroup
+    \small
+    \setlength{\unitlength}{1mm}
+    \begin{picture}(150,76)
+        \put(59,67){\framebox(38,8){Start wariantu}}
+        \put(9,52){\framebox(38,8){Archiwista}}
+        \put(59,42){\framebox(38,8){Reżyser}}
+        \put(59,29){\framebox(38,8){Scenarzysta}}
+        \put(59,16){\framebox(38,8){Krytyk}}
+        \put(59,0){\framebox(38,8){Koniec wariantu}}
+        \put(59,71){\line(-1,0){31}}
+        \put(28,71){\vector(0,-1){11}}
+        \put(31,64){\makebox(0,0)[l]{\scriptsize Brak wyniku Archiwisty}}
+        \put(28,52){\line(0,-1){6}}
+        \put(28,46){\vector(1,0){31}}
+        \put(78,67){\vector(0,-1){17}}
+        \put(81,59){\makebox(0,0)[l]{\scriptsize Wynik Archiwisty w~stanie}}
+        \put(78,42){\vector(0,-1){5}}
+        \put(78,29){\vector(0,-1){5}}
+        \put(97,20){\line(1,0){27}}
+        \put(124,20){\line(0,1){13}}
+        \put(124,33){\vector(-1,0){27}}
+        \put(100,37){\makebox(0,0)[l]{\scriptsize\texttt{revision\_requested}}}
+        \put(78,16){\vector(0,-1){8}}
+        \put(81,11){\makebox(0,0)[l]{\scriptsize\shortstack[l]{\texttt{accepted} lub\\\texttt{revision\_limit\_reached}}}}
+    \end{picture}
+    \endgroup
+    \caption{Przejścia w grafie generowania wariantu sceny (opracowanie własne)}
+    \label{fig:langgraph-przeplyw}
+\end{figure}
+
+Przejście z~węzła \texttt{START} zależy od obecności wyniku Archiwisty w~stanie. Przy pierwszym wariancie graf uruchamia Archiwistę, a~przy kolejnych zaczyna od Reżysera, korzystając z~opracowanego już kontekstu. Od Reżysera graf przechodzi kolejno do Scenarzysty i~Krytyka. Kod w~listingu~\ref{lst:langgraph-przejscia} pokazuje obie funkcje wyboru ścieżki oraz rejestrację krawędzi.
+
+\medskip\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=listing}
+\caption{Funkcje wyboru ścieżki i krawędzie grafu generowania}
+\label{lst:langgraph-przejscia}
+\begin{listingcode}
+\footnotesize
+\begin{verbatim}
+def route_start(state: SceneGraphState) -> Literal['archivist', 'director']:
+    return 'director' if 'archived_context' in state else 'archivist'
+
+def route_after_review(
+    state: SceneGraphState,
+) -> Literal['scenarist', '__end__']:
+    return (
+        'scenarist' if state['review_status'] == 'revision_requested' else END
+    )
+
+workflow.add_conditional_edges(START, route_start)
+workflow.add_edge('archivist', 'director')
+workflow.add_edge('director', 'scenarist')
+workflow.add_edge('scenarist', 'critic')
+workflow.add_conditional_edges('critic', route_after_review)
+\end{verbatim}
+\end{listingcode}
+\end{minipage}\par\medskip
+
+Węzeł \texttt{critic} ustala status oceny na podstawie wymaganych uwag i~licznika poprawek. Gdy uwag wymagających poprawy brak, zwraca \texttt{accepted}. Gdy są takie uwagi, zwraca \texttt{revision\_requested} przy liczniku mniejszym niż dwa albo \texttt{revision\_limit\_reached} po dwóch poprawkach. Funkcja \texttt{route\_after\_review} odczytuje zapisany status i~kieruje wykonanie do Scenarzysty wyłącznie przy \texttt{revision\_requested}. Pozostałe statusy prowadzą do \texttt{END}.
+
+Licznik poprawek zaczyna się od zera i~rośnie przy każdym powrocie do Scenarzysty. Poprawiona wersja zastępuje poprzedni tekst w~stanie grafu i~trafia do ponownej oceny. Krytyk ocenia więc najwyżej trzy wersje wariantu. Ponowienia wywołania modelu i~korekty formatu odbywają się wewnątrz jednego wykonania węzła. Każde wywołanie modelu ma ustawione okno kontekstu o~rozmiarze 4096~tokenów.
+
+Serwer uruchamia graf dla kolejnych wariantów sekwencyjnie w~pętli. Przejście do \texttt{END} kończy bieżący wariant, a~po wykonaniu całej serii jedna transakcja obejmuje zapis nowych wariantów i~oznaczenie przebiegu jako zakończonego. Przy nienaprawionym błędzie nowe warianty nie są zapisywane, a~w~bazie pozostają rekordy wykonania etapów i~status nieudanego przebiegu.
+
 \subsection{Różnicowanie i stosowanie wariantów}
+
+Autor może zlecić wygenerowanie od jednego do trzech wariantów sceny. Serwer przypisuje wskazówkę według numeru wariantu i~dołącza ją do kontekstu w~polu \texttt{variant\_approach}. Wskazówkę otrzymuje Reżyser przy planowaniu, a~instrukcja Scenarzysty poleca uwzględnić ją podczas pisania. Każdy wariant odpowiada na to samo polecenie autora i~korzysta z~tej samej migawki. Wskazówka określa, które elementy sceny mają wybrzmieć mocniej.
+
+Przy generowaniu jednego wariantu model otrzymuje wskazówkę, aby zrównoważyć akcję i~dialog, a~wypowiedzi zapisać osobno, jeśli w~scenie dochodzi do rozmowy. Przy dwóch wariantach pierwszy zachowuje tę wskazówkę, a~drugi kładzie nacisk na relację i~podtekst. Jeśli pojawia się dialog, ma to być krótka wymiana, w~której każda kwestia coś zmienia. Przy trzech wariantach trzeci kładzie nacisk na obraz i~działanie. Nowe informacje fabularne powinny wynikać z~gestu, przedmiotu lub decyzji, a~rozmowa ogranicza się do kwestii potrzebnych w~scenie.
+
+Po zapisie wariantów autor może obejrzeć tekst i~ocenę w~panelu asystenta (rysunek~\ref{fig:panel-asystenta}). Sam wybór oznacza w~bazie jeden wariant jako zaznaczony dla danej sceny. Zmiana treści następuje po użyciu przycisku „Zastosuj wybrany wariant”. Interfejs kończy zapis oczekujących zmian, a~następnie wysyła żądanie z~parametrem \texttt{apply\_to\_scene} ustawionym na \texttt{true}. Serwer aktualizuje zaznaczenie i~zapisuje zmiany sceny w~jednej transakcji. Przy ponownym zastosowaniu tego samego wariantu, którego bloki nadal są w~scenie, aktualizuje tylko zaznaczenie i~pomija zapis treści oraz nagłówka sceny.
+
+\begin{figure}[!htb]
+    \centering
+    \fbox{\parbox[c][50mm][c]{0.94\linewidth}{\centering Miejsce na zrzut panelu asystenta}}
+    \caption{Panel asystenta z wariantami sceny i oceną Krytyka (opracowanie własne)}
+    \label{fig:panel-asystenta}
+\end{figure}
+
+Przy pierwszym zastosowaniu serwer dopisuje bloki wariantu na końcu aktualnej sceny. Metadane \texttt{applied\_variant} przechowują identyfikator wariantu, identyfikatory jego wstawionych bloków oraz miejsce i~porę dnia, jeśli nagłówek został nadany automatycznie. Podczas podmiany serwer usuwa bloki poprzedniej propozycji wskazane przez identyfikatory i~wstawia nowe w~miejscu pierwszego z~usuniętych. Jeśli autor ręcznie usunął wszystkie bloki poprzedniego wariantu, nowy fragment jest dopisywany na końcu sceny. Pozostałe bloki zachowują kolejność i~treść, w~tym ręczne dopiski zapisane osobno. Przy podmianie serwer zgłasza błąd i~wymaga ponownego zapisu sceny w~edytorze, gdy znajdzie co najmniej jeden blok poprzedniego wariantu, a~niepusty tekst sceny różni się od treści bloków.
+
+Przed wstawieniem serwer usuwa wykryte powtórzenia początku propozycji względem tekstu z~migawki i~aktualnej treści przed miejscem wstawienia, co pozwala uwzględnić tekst dopisany przez autora po wykonaniu migawki. Następnie zapisuje tekst sceny, bloki edytora i~identyfikatory bloków zastosowanego wariantu. Wygenerowany nagłówek można zastosować, jeśli w~migawce brakowało treści, miejsca i~pory dnia. Przy zapisie scena musi wciąż spełniać te warunki albo mieć niezmieniony nagłówek nadany automatycznie. Ręczna zmiana miejsca lub pory dnia blokuje podmianę nagłówka, chyba że autor wyczyści oba pola i~całą treść sceny. Edytor wyświetla zapisany stan sceny zwrócony przez serwer i~rejestruje zastosowanie wariantu jako jeden krok w~historii edycji.
+
 \subsection{Walidacja odpowiedzi modelu i mechanizmy zastępcze}
+
+Każdy agent przekazuje do Ollamy schemat JSON odpowiedni dla swojego zadania. Po odebraniu odpowiedzi aplikacja odczytuje dane i~sprawdza je za pomocą Pydantic. Walidacja obejmuje obecność wymaganych pól, typy danych oraz dozwolone wartości i~rozmiary. Część odchyleń aplikacja usuwa podczas walidacji. Reżyser rozdziela zbyt długie punkty na rozpoznanych granicach zdań przed sprawdzeniem limitów listy. Normalizacja treści kwestii w~polu \texttt{spoken\_text} obejmuje usuwanie skrajnych białych znaków oraz przypadkowych punktorów z~początków wierszy.
+
+Jeżeli Ollama zgłosi zatrzymanie generowania na limicie tokenów, klient sprawdza, czy odebrany tekst tworzy obiekt JSON ze wszystkimi wymaganymi polami najwyższego poziomu. Jeżeli tak, odpowiedź trafia do zwykłej walidacji. W~przeciwnym razie klient ponawia wywołanie raz z~dwukrotnie większym limitem odpowiedzi (przy ustawieniach domyślnych z~1024 do 2048 lub z~2048 do 4096 tokenów). Okno kontekstu nadal wynosi 4096 tokenów. Klient zachowuje ten sam schemat i~dodaje instrukcję zwrócenia kompletnego, zwięzłego dokumentu. Jeśli po ponowieniu odpowiedź znów zostanie ucięta i~pozostanie niekompletna, klient zgłasza błąd Ollamy. Kończy to cały przebieg także na etapie Archiwisty.
+
+Węzeł Scenarzysty przewiduje osobne ponowienie w~celu poprawy formatu. Węzeł zleca napisanie fragmentu jeszcze raz, gdy model zwróci przejście do następnej sceny jako osobny element lub w~opisie akcji, albo gdy tekst bloku akcji przekracza 600~znaków. Limit długości jest sprawdzany po przekształceniu odpowiedzi w~bloki edytora. Przy ponowieniu węzeł dołącza wskazówkę dotyczącą formatu, zachowuje plan i~kontekst, a~nowa odpowiedź podlega walidacji.
+
+Archiwista korzysta z~kontekstu zastępczego, gdy odpowiedź dotrze do parsera i~zostanie odrzucona przy odczycie JSON-a lub walidacji schematu, albo gdy model odwoła się do wcześniejszej sceny spoza migawki. Aplikacja tworzy taki kontekst z~kart postaci i~fragmentów wcześniejszych scen przekazanych w~migawce. Listy faktów istotnych dla ciągłości fabuły oraz nierozwiązanych wątków pozostają puste. Graf przekazuje ten kontekst Reżyserowi w~tej samej strukturze co zwykły wynik Archiwisty.
+
+Poza opisanymi przypadkami błąd odczytu lub walidacji przerywa przebieg. Dotyczy to między innymi planu Reżysera, który po normalizacji nadal narusza schemat, oraz recenzji Krytyka z~oceną poza dozwolonym zakresem. Przebieg kończy się błędem także po nieudanej próbie poprawy formatu, błędzie połączenia z~Ollamą lub przekroczeniu czasu oczekiwania na odpowiedź. Serwer ustawia status \texttt{failed}, zapisuje informację o~błędzie etapu i~zwraca komunikat do edytora bez zapisu nowych wariantów. Przed wysłaniem żądania anulowanie odbywa się w~przeglądarce, a~po wysłaniu serwer ustawia status \texttt{cancelled} i~usuwa warianty tego przebiegu, jeśli zdążył je zapisać. Serwer sprawdza go podczas odbioru odpowiedzi, między węzłami i~wariantami oraz przed zapisem, aby przerwać przetwarzanie i~pominąć zapis całej serii.
+
+Tabela~\ref{tab:walidacja-agentow} zestawia domyślne parametry odpowiedzi agentów i~sposoby obsługi błędów.
+
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\captionsetup{type=table}
+\caption{Walidacja i~obsługa błędów odpowiedzi poszczególnych agentów}
+\label{tab:walidacja-agentow}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{0.14\linewidth}p{0.15\linewidth}p{0.15\linewidth}p{0.27\linewidth}p{0.23\linewidth}@{}}
+\hline
+\textbf{Agent} & \raggedright\textbf{Temperatura} & \raggedright\textbf{Limit tokenów}\newline domyślny / po ucięciu & \raggedright\textbf{Normalizacja lub ponowienie formatu} & \raggedright\textbf{Skutek nieudanego etapu} \tabularnewline
+\hline
+Archiwista & 0 & 1024 / 2048 & \raggedright Usunięcie skrajnych białych znaków i~odfiltrowanie postaci spoza migawki & \raggedright Kontekst zastępczy przy błędzie danych. Błąd Ollamy przerywa przebieg. \tabularnewline[3pt]
+Reżyser & 0 & 1024 / 2048 & \raggedright Usunięcie skrajnych białych znaków i~podział zbyt długich punktów & \raggedright Przerwanie przebiegu \tabularnewline[3pt]
+Scenarzysta & \raggedright Profil autora, domyślnie 0,7 & 2048 / 4096 & \raggedright Normalizacja wypowiedzi i~jedno ponowienie przy wskazanych błędach formatu sceny & \raggedright Przerwanie przebiegu \tabularnewline[3pt]
+Krytyk & 0 & 1024 / 2048 & \raggedright Usunięcie skrajnych białych znaków z~pól tekstowych oceny & \raggedright Przerwanie przebiegu \tabularnewline
+\hline
+\end{tabular*}
+\end{minipage}
+\par\medskip
 
 \section{Rejestrowanie przebiegów, postęp i anulowanie}
 

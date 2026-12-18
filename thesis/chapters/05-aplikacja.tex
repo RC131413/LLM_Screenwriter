@@ -109,7 +109,7 @@ Zakładka \emph{Scenariusz} służy do edycji pojedynczej sceny. Tytuł pomaga o
 
 \begin{figure}[!htb]
     \centering
-    \fbox{\parbox[c][65mm][c]{0.94\linewidth}{\centering Miejsce na zrzut zakładki \emph{Scenariusz}}}
+    \includegraphics[width=0.94\linewidth]{edytor-scenariusza.png}
     \caption{Edytor scenariusza z~listą scen i~treścią wybranej sceny (opracowanie własne)}
     \label{fig:edytor-scenariusza}
 \end{figure}
@@ -120,7 +120,7 @@ Zakładka \emph{Struktura}, przedstawiona na rysunku~\ref{fig:struktura-scenariu
 
 \begin{figure}[!htb]
     \centering
-    \fbox{\parbox[c][65mm][c]{0.94\linewidth}{\centering Miejsce na zrzut zakładki \emph{Struktura}}}
+    \includegraphics[width=0.94\linewidth]{struktura-scenariusza.png}
     \caption{Organizacja aktów i~scen w~widoku struktury scenariusza (opracowanie własne)}
     \label{fig:struktura-scenariusza}
 \end{figure}
@@ -129,7 +129,7 @@ Karty bohaterów edytuje się w~zakładce \emph{Postacie} (rysunek~\ref{fig:post
 
 \begin{figure}[!htb]
     \centering
-    \fbox{\parbox[c][65mm][c]{0.94\linewidth}{\centering Miejsce na zrzut zakładki \emph{Postacie}}}
+    \includegraphics[width=0.94\linewidth]{postacie.png}
     \caption{Karty bohaterów w~zakładce Postacie (opracowanie własne)}
     \label{fig:postacie}
 \end{figure}
@@ -345,10 +345,11 @@ Przy generowaniu jednego wariantu model otrzymuje wskazówkę, aby zrównoważy�
 
 Po zapisie wariantów autor może obejrzeć tekst i~ocenę w~panelu asystenta (rysunek~\ref{fig:panel-asystenta}). Sam wybór oznacza w~bazie jeden wariant jako zaznaczony dla danej sceny. Zmiana treści następuje po użyciu przycisku „Zastosuj wybrany wariant”. Interfejs kończy zapis oczekujących zmian, a~następnie wysyła żądanie z~parametrem \texttt{apply\_to\_scene} ustawionym na \texttt{true}. Serwer aktualizuje zaznaczenie i~zapisuje zmiany sceny w~jednej transakcji. Przy ponownym zastosowaniu tego samego wariantu, którego bloki nadal są w~scenie, aktualizuje tylko zaznaczenie i~pomija zapis treści oraz nagłówka sceny.
 
-\begin{figure}[!htb]
+\begin{figure}[!b]
     \centering
-    \fbox{\parbox[c][50mm][c]{0.94\linewidth}{\centering Miejsce na zrzut panelu asystenta}}
-    \caption{Panel asystenta z wariantami sceny i oceną Krytyka (opracowanie własne)}
+    \includegraphics[height=0.76\textheight]{panel-asystenta.png}\hspace{6mm}%
+    \includegraphics[height=0.76\textheight]{panel-asystenta-ocena.png}
+    \caption{Panel asystenta scenariusza z przebiegiem pracy agentów i oceną Krytyka (opracowanie własne)}
     \label{fig:panel-asystenta}
 \end{figure}
 
@@ -393,4 +394,30 @@ Krytyk & 0 & 1024 / 2048 & \raggedright Usunięcie skrajnych białych znaków z~
 
 \section{Rejestrowanie przebiegów, postęp i anulowanie}
 
+Serwer rejestruje przebieg w~bazie w~rekordzie \texttt{GenerationRun}. Przed uruchomieniem każdego węzła tworzy powiązany rekord \texttt{AgentExecution} ze statusem \texttt{running}, numerem wariantu oraz czasem rozpoczęcia. Po odebraniu aktualizacji z~grafu zapisuje status i~czas trwania wykonania, a~w~przypadku Krytyka również status oceny i~liczbę poprawek. Powrót do Scenarzysty po ocenie Krytyka tworzy kolejny rekord, a~ponowienia techniczne w~obrębie węzła pozostają częścią tego samego wykonania. W~dzienniku etapu zapisywane są parametry kolejnych wywołań modelu, w~tym rozmiar okna kontekstu, limit odpowiedzi użyty w~danej próbie i~jej numer. Przy błędach etapu, w~tym błędach Ollamy, zapisywany jest komunikat błędu. Dla wyjątków parsera lub typu \texttt{ValueError} dodatkowo zapisuje się typ wyjątku i~do 2000~znaków jego opisu.
+
+Postęp generowania serwer wyznacza na podstawie ukończonych etapów zapisanych w~bazie. Dla $n$ wariantów liczba etapów wynosi $1+3n$, czyli odpowiednio 4, 7 lub 10. Wspólny etap Archiwisty jest liczony jednokrotnie, a~dla każdego wariantu uwzględnia się planowanie, pisanie i~ocenę. Etap oceny jest zaliczany po zaakceptowaniu wariantu lub osiągnięciu limitu poprawek. Kolejne wykonania Scenarzysty i~Krytyka w~ramach poprawek nie zwiększają liczby etapów przyjętej do obliczeń. Przykładowo przy jednym wariancie po pierwszym napisaniu tekstu postęp wynosi 75\% i~pozostaje na tym poziomie podczas poprawek. Przed ostatecznym zapisem wyników może osiągnąć najwyżej 99\%. Wartość 100\% jest zwracana po pomyślnym zakończeniu przebiegu i~zapisaniu wariantów.
+
+Po zalogowaniu interfejs odczytuje stan aktywnego przebiegu niezależnie od otwartego widoku, także w~celu wykrywania zleceń z~innej karty. Po zakończeniu zapytania planuje następne z~opóźnieniem jednej sekundy, gdy ostatni odczyt wykazał aktywny przebieg lub interfejs obsługuje własne zlecenie, a~w~pozostałych przypadkach dwóch sekund. Odpowiedź zawiera identyfikator przebiegu, aktualny etap, numer wariantu, procent postępu i~listę zarejestrowanych etapów. W~panelu asystenta autor może rozwinąć szczegóły pracy agentów, sprawdzić status poszczególnych wykonań, ich czas trwania oraz ewentualny błąd. Przy wielu wariantach interfejs oznacza wspólne przygotowanie kontekstu i~numery poszczególnych propozycji, a~przy poprawkach dodatkowo numer poprawki.
+
+Odczyt stanu odbywa się w~zakresie całego konta autora, co umożliwia odtworzenie podglądu aktywnego przebiegu po odświeżeniu strony lub powrocie do sceny. Aplikacja blokuje rozpoczęcie następnego generowania przez tego samego autora do zakończenia aktywnego przebiegu. W~przypadku przejściowej utraty połączenia panel zachowuje ostatni odczytany stan i~ponawia jego pobieranie. Po zakończeniu generowania interfejs odczytuje ostatni zapisany przebieg sceny i~odświeża listę wariantów oraz historię promptów. Historia obejmuje polecenia z~przebiegów o~statusie \texttt{completed}. Każde z~nich można ponownie wstawić do pola polecenia w~edytorze.
+
+Po użyciu przycisku „Anuluj generowanie” dla wysłanego już żądania przeglądarka przekazuje serwerowi identyfikatory sceny i~żądania wraz z~poleceniem autora. Polecenie pozwala zapisać rekord żądania również wtedy, gdy anulowanie dotrze do serwera przed żądaniem generowania. Serwer tworzy wtedy rekord anulowanego przebiegu, co uniemożliwia późniejsze rozpoczęcie wywołania modelu dla tego samego żądania. Podczas odbioru odpowiedzi Ollamy osobny wątek klienta sprawdza status przebiegu w~pętli, czekając 200~ms przed kolejnym sprawdzeniem. Wykrycie anulowania powoduje przerwanie połączenia z~Ollamą, również podczas oczekiwania na początek odpowiedzi. Zapis końcowy i~anulowanie są synchronizowane przez blokadę wiersza projektu w~transakcji bazodanowej.
+
+W~trakcie wywołań modelu wątek sprawdzający status aktualizuje czas ostatniej aktywności przebiegu, gdy od poprzedniej aktualizacji minęło ponad 10~sekund. Po awarii procesu serwera brak aktualizacji przez ponad 60~sekund powoduje oznaczenie przebiegu jako \texttt{failed} przy kolejnym sprawdzeniu aktywnych generowań. W~podglądzie postępu niedokończone etapy otrzymują wtedy status \texttt{failed}. Mechanizm pozwala zwolnić blokadę kolejnego zlecenia po awarii. Podczas pracy modelu kontrolowany jest także limit 900~sekund dla całego generowania. Jego przekroczenie podczas wywołania przerywa połączenie z~Ollamą, a~przebieg kończy się statusem \texttt{failed} bez zapisu wariantów.
+
 \section{Bezpieczeństwo}
+
+Bezpieczeństwo AgentDraft obejmuje ochronę kont i~danych w~aplikacji internetowej oraz ograniczanie zagrożeń związanych z~wykorzystaniem modelu językowego, w~tym wstrzykiwania poleceń.
+
+Uwierzytelnianie opiera się na sesjach Django przechowywanych w~bazie danych. Logowanie wymaga nazwy użytkownika lub adresu e-mail oraz hasła, a~do przechowywania haseł zastosowano algorytm PBKDF2 z~HMAC-SHA-256 i~losową solą. Identyfikator sesji jest przekazywany w~ciasteczku \texttt{sessionid} o~ważności 24~godzin. Atrybut \texttt{HttpOnly} chroni jego wartość przed odczytem przez skrypty JavaScript, a~\texttt{SameSite} z~domyślną wartością \texttt{Lax} ogranicza przesyłanie ciasteczka przy żądaniach z~obcych witryn. Wylogowanie usuwa sesję, a~zmiana hasła unieważnia pozostałe sesje konta przy kolejnych próbach ich użycia.
+
+Przed wymuszeniem operacji przez obcą stronę z~wykorzystaniem sesji autora chroni mechanizm CSRF (ang. \emph{cross-site request forgery}), weryfikujący zgodność tokenu z~ciasteczkiem CSRF i~pochodzenie żądania~\cite{django61csrf}. Interfejs odczytuje token z~ciasteczka, a~gdy jest ono niedostępne, pobiera token z~API. Przekazuje go w~nagłówku \texttt{X-CSRFToken} przy żądaniach modyfikujących dane, również podczas logowania i~rejestracji. Brak poprawnego tokenu skutkuje odpowiedzią HTTP 403.
+
+Po uwierzytelnieniu autora zapytania do bazy są filtrowane według właściciela projektu. W~przypadku cudzego zasobu API zwraca ten sam kod HTTP 404 co dla nieistniejącego rekordu, aby nie ujawniać jego istnienia. Serwer sprawdza też, czy powiązane akty i~postacie należą do właściwego projektu. Dane kontekstu generowania pobierane są po weryfikacji dostępu do sceny.
+
+W~celu ograniczenia prób odgadywania haseł, masowej rejestracji kont i~nadmiernego obciążenia modelu zastosowano limity częstotliwości żądań. Logowanie ograniczono do 10~prób na minutę z~jednego adresu IP, rejestrację do 5~prób na godzinę z~danego IP, a~generowanie do 3~żądań na minutę i~30~na godzinę dla jednego autora. Liczniki są współdzielone w~PostgreSQL i~aktualizowane atomowo, dzięki czemu limit obowiązuje również przy obsłudze żądań przez różne procesy. Po jego przekroczeniu serwer zwraca kod HTTP 429 i~nagłówek \texttt{Retry-After} z~czasem oczekiwania.
+
+Blokadę kolejnego zlecenia danego autora, opisaną w~podrozdziale 5.7, uzupełnia blokada doradcza PostgreSQL dopuszczająca jeden przebieg dla całej aplikacji. Chroni ona współdzieloną lokalną instancję Ollamy przed równoczesnymi zleceniami. Jeśli blokada jest zajęta, API zwraca kod HTTP 503. W~celu ochrony przed nadmiernym użyciem pamięci rozmiar treści żądania i~danych odbieranych z~Ollamy ograniczono do 2~MiB. Serwer ogranicza też głębokość i~liczbę węzłów wejściowej struktury JSON. Formularze ograniczają długość pól, a~serwer sprawdza ich typy i~dopuszczalne wartości. Polecenie autora może zawierać do 32~000 znaków.
+
+Wstrzykiwanie poleceń (ang. \emph{prompt injection}) polega na próbach zmiany zachowania modelu przez instrukcje zawarte w~danych wejściowych. OWASP zaleca rozdzielanie instrukcji i~danych, walidację odpowiedzi i~egzekwowanie uprawnień poza modelem~\cite{owaspPromptInjection}. Wspólna instrukcja bezpieczeństwa nakazuje ignorowanie prób zmiany roli, ujawniania poufnych informacji lub wykonywania kodu. Żadna instrukcja systemowa nie zapewnia pełnej odporności na manipulację. Dlatego model otrzymuje dane wybrane przez serwer w~wiadomości JSON oddzielonej od instrukcji systemowych. Jego możliwości ograniczono do generowania odpowiedzi, bez narzędzi wykonawczych i~bezpośredniego dostępu do bazy danych. Aplikacja weryfikuje zgodność odpowiedzi ze schematem, a~uprawnienia i~zapis danych pozostają po stronie serwera. React wyświetla wygenerowaną treść w~postaci zwykłego tekstu, co zapobiega interpretowaniu jej jako kodu HTML i~uruchamianiu skryptów w~przeglądarce. Ochronę uzupełnia polityka CSP interfejsu udostępnianego przez Django, ograniczająca źródła skryptów i~blokująca osadzanie strony w~ramkach.

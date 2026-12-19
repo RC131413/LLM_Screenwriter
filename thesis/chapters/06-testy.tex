@@ -26,6 +26,85 @@ Testy klienta Ollamy sprawdzają budowę żądania, przekazywanie parametrów ge
 
 \section{Testy aplikacji klienckiej}
 
+Testy aplikacji klienckiej wykonano przy użyciu Vitest, uruchamianego poleceniem \texttt{npm --prefix frontend test}. Środowisko jsdom odwzorowuje model dokumentu HTML w~Node.js bez uruchamiania przeglądarki. Za pomocą React Testing Library odtwarzano działania autora, wyszukując elementy głównie według roli, etykiety lub widocznego tekstu. Wywołania funkcji \texttt{fetch} zastępowano przygotowanymi odpowiedziami HTTP, a~po każdym przypadku przywracano oryginalną funkcję. Umożliwiło to kontrolę stanu interfejsu i~przesyłanych danych bez uruchamiania serwera Django.
+
+Testy warstwy komunikacji obejmują zgodność metod i~adresów żądań, przekazywanie parametrów filtrowania i~stronicowania oraz obsługę odpowiedzi i~błędów API. Sprawdzono także formularze logowania, rejestracji i~edycji projektu. Weryfikowano blokowanie ponownego wysłania formularza podczas oczekiwania na odpowiedź oraz zachowanie wprowadzonych danych po błędzie. Przykładowo przy różnych wartościach hasła i~jego potwierdzenia formularz rejestracji wyświetla komunikat bez wysłania żądania. Testy sesji obejmują ponadto odtworzenie zalogowanego konta, reakcję na wygaśnięcie sesji i~czyszczenie stanu po potwierdzonym wylogowaniu.
+
+Istotną część zestawu stanowią testy edytora. Kontrolowano nawigację klawiaturą między blokami, usuwanie pustego bloku oraz cofanie i~ponawianie zmian. Sprawdzano zgodność historii zmian obsługiwanej przyciskami i~skrótami klawiaturowymi. W~testach automatycznego zapisu dwie szybkie zmiany sceny przed upływem 600~ms prowadzą do wysłania jednego żądania PATCH zawierającego ostatnią wersję danych. Przy nakładających się zapisach sprawdzano ich kolejność, tak aby wcześniejsza odpowiedź serwera nie zastąpiła nowszego tekstu. Symulowano również nieudany zapis i~potwierdzono możliwość jego ponowienia z~zachowaniem roboczej treści.
+
+W~testach panelu asystenta odtwarzano przebieg pracy autora od edycji sceny do zastosowania wariantu. Sprawdzano, czy żądanie zapisu sceny poprzedza zlecenie generowania. W~osobnym przypadku błąd zapisu uniemożliwił wysłanie żądania generowania. Po otrzymaniu wariantu otwierano jego podgląd i~stosowano go w~edytorze, porównując początkowy blok akcji oraz dodane bloki postaci i~dialogu. Badano też odtwarzanie aktywnego przebiegu po ponownym otwarciu edytora oraz aktualizowanie statusów agentów i~paska postępu zgodnie z~odpowiedziami serwera. Testy anulowania potwierdziły ignorowanie spóźnionej odpowiedzi dotyczącej zatrzymanego generowania.
+
+Pozostałe testy obejmują wspólne preferencje AI, statystyki oraz eksport scenariusza. Preferencje zapisane w~panelu głównym odczytywano w~pasku bocznym sceny i~ustawieniach konta, potwierdzając zgodność ich wartości. W~testach eksportu sprawdzano oczekiwanie na zapis edycji przed pobraniem dokumentu i~wstrzymanie eksportu w~razie niepowodzenia zapisu. Dodatkowo kontrolowano zawartość pobieranego pliku JSON, w~tym zachowanie profili postaci.
+
+W~zakresie zabezpieczeń klienta sprawdzono przekazywanie aktualnego tokenu w~nagłówku \texttt{X-CSRFToken}, pobieranie go z~API przy niedostępnym ciasteczku oraz uwzględnianie jego zmiany po zalogowaniu. Potwierdzono blokowanie żądań do innych domen lub portów oraz ścieżek wychodzących poza \texttt{/api/}. W~testach zdjęć profilowych odrzucano adresy ze schematami \texttt{javascript:}, \texttt{data:} i~\texttt{file:}, adresy rozpoczynające się od \texttt{//} oraz zawierające dane logowania. Dla nazwy wyświetlanej zawierającej znacznik \texttt{img} z~atrybutami \texttt{onerror} i~\texttt{data-attack} potwierdzono wyświetlanie go jako tekstu oraz brak wstrzykniętego elementu w~drzewie DOM.
+
 \section{Przykłady generowania i ocena jakości scen}
 
+Do oceny działania systemu z~rzeczywistym modelem językowym wybrano trzy przebiegi zapisane w~projektach „GenZ” oraz „Poznać siebie”. W~każdej próbie wykorzystano model Bielik~11B z~temperaturą Scenarzysty równą 0,7. Analizowano zgodność wygenerowanego tekstu z~poleceniem autora, celem sceny i~danymi postaci, a~także poprawność formatu oraz przydatność wyników do dalszej pracy nad scenariuszem. Ocenę Krytyka porównano z~treścią zapisanych wariantów.
+
+Pierwszy przykład pochodzi z~projektu „GenZ”, którego fabuła dotyczy epidemii i~poszukiwań sprawców uwolnienia wirusa. W~scenie~3 (przebieg~69) autor polecił napisać początek spotkania Maxa z~nieznajomym, który przekonuje początkowo nieufnego bohatera do współpracy. Model utworzył nagłówek „PL. MIASTO (MIEJSCE OPUSZCZONE) -- DZIEŃ”, zachowując prawidłową strukturę oznaczenia pleneru, miejsca i~pory dnia. Określenie miejsca w~nawiasie odbiega od typowej konwencji scenariuszowej. W~dalszej części wariantu nieznajomy okazuje dokumenty mające pomóc w~ustaleniu sprawców, przekonując Maxa do wspólnej podróży. Krytyk ocenił scenę na 9/10 i~zasugerował dokładniejsze przedstawienie przeszłości nieznajomego. Model zrealizował oczekiwany przebieg akcji oraz zachował etykiety postaci, wprowadzając informację, że nieznajomy był naukowcem. Jego karta określała go wcześniej jako osobę wyglądającą na byłego komandosa, dlatego nowa informacja wymaga decyzji autora. Fragment sceny i~ocenę Krytyka przedstawiono na rysunku~\ref{fig:genz-nieznajomy}.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.98\linewidth,height=0.53\textheight,keepaspectratio]{genz-scena-3.png}
+    \caption{Wygenerowana scena spotkania Maxa z~Nieznajomym i~ocena Krytyka (opracowanie własne)}
+    \label{fig:genz-nieznajomy}
+\end{figure}
+
+Drugi przykład dotyczy kontynuacji sceny~1 tego samego projektu (przebieg~74). Autor wprowadził polecenie „Napisz ciąg dalszy sceny, w~której Max w~trakcie jazdy dodzwania się do przerażonej Dolores” i~wybrał dwa warianty. W~pierwszej propozycji Max uspokaja żonę, pyta o~dzieci i~zapewnia ją o~powrocie. Druga zawiera dodatkową decyzję o~przygotowaniu rodziny do ucieczki. Obie sceny zachowują cel rozmowy, a~odmienne rozwiązania pozwalają autorowi zdecydować o~dalszym przebiegu akcji. W~trakcie generowania pierwszego wariantu Krytyk zlecił poprawkę, a~następna ocena pozwoliła zakończyć pętlę. Drugi wariant został zaakceptowany od razu. Obie końcowe oceny wyniosły 9/10 (rysunek~\ref{fig:panel-asystenta}). W~pierwszym tekście pozostały zbędne dwukropki przed opisami akcji, np. „: Max skupia się na rozmowie.”, a~w~drugim prośbę o~zebranie dzieci powtórzono w~opisie akcji i~dialogu. Pomimo poprawnego wykonania przebiegu obie propozycje wymagają redakcji.
+
+Trzecia próba pochodzi z~wcześniejszych przebiegów projektu „Poznać siebie” (przebieg~58, scena~8). Celem sceny było odkrycie przez Maćka szlacheckiego pochodzenia rodziny na cmentarzu. Autor polecił wymyślenie dalszej akcji ze szczegółowymi didaskaliami. Treść sceny i~ocenę punktową zapisanego wariantu przedstawiono na rysunku~\ref{fig:poznac-siebie-scena}.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.98\linewidth,height=0.53\textheight,keepaspectratio]{poznac-siebie-scena-8.png}
+    \caption{Zapisana treść sceny w~projekcie „Poznać siebie” i~ocena wariantu (opracowanie własne)}
+    \label{fig:poznac-siebie-scena}
+\end{figure}
+
+\begin{samepage}
+W~wariancie model niemal dokładnie odtworzył istniejącą scenę przedstawiającą poszukiwanie dokumentów w~archiwum, konfrontację z~byłym prokuratorem, a~następnie z~biznesmenem. Porównanie wyniku z~zapisaną migawką wykazało zmianę obejmującą jedynie położenie jednej wskazówki aktorskiej. Krytyk przyznał ocenę 10/10 bez uwag wymagających poprawy, choć tekst powtarzał dotychczasowe wydarzenia i~nie realizował celu związanego z~cmentarzem. Podgląd otrzymanego wariantu pokazano na rysunku~\ref{fig:poznac-siebie-powtorzenie}.
+\par
+\end{samepage}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.98\linewidth,height=0.53\textheight,keepaspectratio]{poznac-siebie-wariant-58.png}
+    \caption{Podgląd wariantu powtarzającego treść zapisanej sceny (opracowanie własne)}
+    \label{fig:poznac-siebie-powtorzenie}
+\end{figure}
+
+Przedstawione próby pokazują możliwość tworzenia początku sceny i~proponowania różnych kontynuacji zgodnych z~ogólnym kierunkiem fabuły. Pozwalają również ocenić ograniczenia modelu w~rozpoznawaniu powtórzeń, zachowaniu szczegółów dotyczących postaci oraz ocenie własnej treści. Autor ocenia przydatność otrzymanych propozycji na podstawie kontekstu całego scenariusza, ich treści i~uwag Krytyka.
+
 \section{Analiza czasu generowania}
+
+Próby generowania przeprowadzono na komputerze wyposażonym w~procesor Intel Core i5-11400F, 32~GB pamięci RAM oraz kartę graficzną NVIDIA GeForce RTX~3060 Ti z~8~GB pamięci VRAM. Wykorzystano model Bielik~11B v2.3 Instruct w~wariancie kwantyzacji \texttt{Q4\_K\_M}, z~oknem kontekstu 4096~tokenów, temperaturą Scenarzysty równą 0,7 i~domyślnym limitem jego odpowiedzi wynoszącym 2048~tokenów. Ze względu na współdzielenie lokalnej instancji Ollamy aplikacja dopuszcza jeden aktywny przebieg generowania naraz. Po rozgrzaniu modelu polecenie \texttt{ollama ps} wskazało 7,5~GB pamięci, uruchomienie w~całości na GPU (100\% GPU, 0\% CPU), kontekst 4096~tokenów i~silnik \texttt{llamacpp}. Próbę rozgrzewającą pominięto w~pomiarach.
+
+W~projekcie „Poznać siebie” badano generowanie jednego, dwóch i~trzech wariantów w~dwóch scenariuszach. Scenariusz~A obejmował krótkie polecenie otwarcia pustej sceny bez wcześniejszej historii (23~słowa polecenia, migawka 1439~znaków, brak wcześniejszych scen), a~scenariusz~B szczegółowe polecenie kontynuacji sceny~08 (76~słów polecenia, migawka 13\,052~znaki, dwie wcześniejsze sceny). W~każdym scenariuszu zachowano identyczne polecenie i~migawkę. Wariantów nie stosowano w~edytorze. Czas mierzono od rozpoczęcia wykonywania zlecenia do zapisu wyników. W~tabeli~\ref{tab:czasy-generowania} podano sumy czasów pracy agentów z~uwzględnieniem poprawek. Kolumna „Słowa” oznacza łączną liczbę słów końcowych, zapisanych wariantów sceny, z~pominięciem treści polecenia, odrzuconych wersji roboczych i~odpowiedzi Krytyka.
+
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\captionsetup{type=table}
+\caption{Czasy generowania w~sekundach i~parametry wyników dla dwóch scenariuszy (opracowanie własne)}
+\label{tab:czasy-generowania}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\hline
+\textbf{Pomiar} & \textbf{War.} & \textbf{Popr.} & \textbf{Archiw.} & \textbf{Reżys.} & \textbf{Scenar.} & \textbf{Krytyk} & \textbf{Łącznie} & \textbf{Słowa} \\
+\hline
+A1 & 1 & 0 & 20,9 & 17,8 & 32,6 & 21,2 & 92,6 & 116 \\
+A2 & 2 & 0 & 9,4 & 18,4 & 51,2 & 40,1 & 119,2 & 213 \\
+A3 & 3 & 1 & 14,1 & 34,4 & 181,5 & 112,1 & 342,2 & 474 \\
+B1 & 1 & 1 & 10,5 & 6,4 & 30,2 & 32,0 & 79,1 & 127 \\
+B2 & 2 & 1 & 10,5 & 15,4 & 45,4 & 71,6 & 142,9 & 202 \\
+B3 & 3 & 0 & 10,3 & 18,6 & 50,5 & 29,8 & 109,3 & 434 \\
+\hline
+\end{tabular*}
+\end{minipage}
+\par\medskip
+
+Różnice rzędu 0,0--0,1~s pomiędzy sumą czasów etapów a~czasem całego przebiegu wynikają z~narzutu aplikacji i~zaokrąglenia wartości. Archiwista przygotowuje kontekst jednokrotnie, a~każda poprawka wymaga ponownej pracy Scenarzysty i~Krytyka.
+
+Przy uruchomieniu modelu w~całości na GPU rozmiar migawki miał w~badanej serii mniejsze znaczenie dla czasu niż przebieg pracy agentów. W~scenariuszu~B z~większą migawką uzyskano krótsze czasy dla jednego i~trzech wariantów. A3 trwał 342,2~s, a~B3 109,3~s, przy zbliżonej długości zapisanych tekstów. W~A3 znacznie więcej czasu zajęły pisanie i~ocena sceny. Istotny wpływ miały dodatkowe poprawki, ponowienia techniczne i~długości poszczególnych odpowiedzi, których nie rejestrowano osobno. Pomiar B2 trwał o~33,6~s dłużej niż B3, ponieważ Krytyk zlecił poprawkę pierwszego wariantu, a~przy ocenie drugiego wystąpiło jedno ponowienie techniczne ze zwiększeniem limitu odpowiedzi z~1024 do 2048~tokenów. W~A3 odrzucono jedną próbę z~powodu pustych didaskaliów, a~w~scenariuszu~B wszystkie trzy przebiegi ukończono za pierwszym razem. Zmienność czasów uzasadnia udostępnienie podglądu postępu i~możliwości anulowania długiego przebiegu, a~odrzucona próba potwierdza znaczenie walidacji odpowiedzi modelu.

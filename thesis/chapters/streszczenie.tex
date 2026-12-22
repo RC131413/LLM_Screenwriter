@@ -1,2 +1,17 @@
 \chapter*{Streszczenie}
 \addcontentsline{toc}{chapter}{Streszczenie}
+
+\begin{trescstreszczenia}
+\begin{center}
+    \textbf{\TytulPracy}
+
+    \medskip
+    \textit{Design and Implementation of a Multi-Agent System Supporting Screenplay Writing Using Locally Hosted Large Language Models}
+\end{center}
+
+Praca dotyczy wspomagania tworzenia scenariuszy filmowych za pomocą dużych modeli językowych. Jej celem było zaprojektowanie, implementacja i~weryfikacja aplikacji internetowej \mbox{AgentDraft}, przeznaczonej do pisania scenariuszy w~języku polskim. Aplikacja umożliwia organizowanie scenariusza w~akty i~sceny, tworzenie profili postaci oraz generowanie do trzech wariantów rozpoczęcia lub kontynuacji sceny. Model Bielik~11B uruchomiony za pomocą Ollamy przetwarza scenariusz na komputerze autora bez korzystania z~usług chmurowych.
+
+Część serwerową zbudowano z~wykorzystaniem Django i~Django Ninja, a~dane przechowywane są w~bazie PostgreSQL. Interfejs użytkownika opracowano w~bibliotece React i~języku \mbox{TypeScript}. Proces generowania realizuje czterech agentów połączonych w~grafie LangGraph. Ich zadania obejmują przygotowanie kontekstu fabuły, planowanie przebiegu sceny, tworzenie tekstu oraz jego ocenę. W~razie potrzeby system przeprowadza ograniczoną liczbę poprawek. Autor może przejrzeć wygenerowane warianty i~ich oceny, zastosować wybrany wariant w~edytorze oraz wyeksportować gotowy scenariusz. Środowisko uruchomieniowe aplikacji i~bazy danych zdefiniowano w~Docker~Compose.
+
+Poprawność części serwerowej sprawdzono w~testach jednostkowych i~integracyjnych, a~działanie interfejsu w~testach aplikacji klienckiej. Pracę agentów weryfikowano z~użyciem symulowanych odpowiedzi oraz w~próbach z~uruchomionym modelem. Wyniki wykazały możliwość generowania propozycji rozwinięcia fabuły zgodnie z~poleceniem autora, a~także potrzebę sprawdzania ich spójności przed włączeniem do scenariusza. Na karcie graficznej z~8~GB pamięci VRAM, przy użyciu modelu w~wariancie kwantyzacji \texttt{Q4\_K\_M}, generowanie od jednego do trzech wariantów zajmowało w~kontrolowanych próbach od 79,1 do 342,2~s.
+\end{trescstreszczenia}

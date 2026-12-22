@@ -42,12 +42,12 @@ W~zakresie zabezpieczeń klienta sprawdzono przekazywanie aktualnego tokenu w~na
 
 Do oceny działania systemu z~rzeczywistym modelem językowym wybrano trzy przebiegi zapisane w~projektach „GenZ” oraz „Poznać siebie”. W~każdej próbie wykorzystano model Bielik~11B z~temperaturą Scenarzysty równą 0,7. Analizowano zgodność wygenerowanego tekstu z~poleceniem autora, celem sceny i~danymi postaci, a~także poprawność formatu oraz przydatność wyników do dalszej pracy nad scenariuszem. Ocenę Krytyka porównano z~treścią zapisanych wariantów.
 
-Pierwszy przykład pochodzi z~projektu „GenZ”, którego fabuła dotyczy epidemii i~poszukiwań sprawców uwolnienia wirusa. W~scenie~3 (przebieg~69) autor polecił napisać początek spotkania Maxa z~nieznajomym, który przekonuje początkowo nieufnego bohatera do współpracy. Model utworzył nagłówek „PL. MIASTO (MIEJSCE OPUSZCZONE) -- DZIEŃ”, zachowując prawidłową strukturę oznaczenia pleneru, miejsca i~pory dnia. Określenie miejsca w~nawiasie odbiega od typowej konwencji scenariuszowej. W~dalszej części wariantu nieznajomy okazuje dokumenty mające pomóc w~ustaleniu sprawców, przekonując Maxa do wspólnej podróży. Krytyk ocenił scenę na 9/10 i~zasugerował dokładniejsze przedstawienie przeszłości nieznajomego. Model zrealizował oczekiwany przebieg akcji oraz zachował etykiety postaci, wprowadzając informację, że nieznajomy był naukowcem. Jego karta określała go wcześniej jako osobę wyglądającą na byłego komandosa, dlatego nowa informacja wymaga decyzji autora. Fragment sceny i~ocenę Krytyka przedstawiono na rysunku~\ref{fig:genz-nieznajomy}.
+Pierwszy przykład pochodzi z~projektu „GenZ”, którego fabuła dotyczy epidemii i~poszukiwań sprawców uwolnienia wirusa. W~scenie~3 (przebieg~69) autor polecił napisać początek spotkania Maxa z~nieznajomym, który przekonuje początkowo nieufnego bohatera do współpracy. Model utworzył nagłówek „PL. MIASTO (MIEJSCE OPUSZCZONE) -- DZIEŃ”, zachowując prawidłową strukturę oznaczenia pleneru, miejsca i~pory dnia. Pod względem redakcyjnym nagłówek można uprościć, zapisując określenie miejsca bez nawiasu. W~dalszej części wariantu nieznajomy okazuje dokumenty mające pomóc w~ustaleniu sprawców, przekonując Maxa do wspólnej podróży. Krytyk ocenił scenę na 9/10 i~zasugerował dokładniejsze przedstawienie przeszłości nieznajomego. Model zrealizował oczekiwany przebieg akcji oraz zachował etykiety postaci, wprowadzając informację, że nieznajomy był naukowcem. Jego karta określała go wcześniej jako osobę wyglądającą na byłego komandosa, dlatego nowa informacja wymaga decyzji autora. Fragment sceny i~ocenę Krytyka przedstawiono na rysunku~\ref{fig:genz-nieznajomy}.
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.98\linewidth,height=0.53\textheight,keepaspectratio]{genz-scena-3.png}
-    \caption{Wygenerowana scena spotkania Maxa z~Nieznajomym i~ocena Krytyka (opracowanie własne)}
+    \caption{Wygenerowana scena spotkania Maxa z~Nieznajomym i~ocena Krytyka}
     \label{fig:genz-nieznajomy}
 \end{figure}
 
@@ -58,7 +58,7 @@ Trzecia próba pochodzi z~wcześniejszych przebiegów projektu „Poznać siebie
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.98\linewidth,height=0.53\textheight,keepaspectratio]{poznac-siebie-scena-8.png}
-    \caption{Zapisana treść sceny w~projekcie „Poznać siebie” i~ocena wariantu (opracowanie własne)}
+    \caption{Zapisana treść sceny w~projekcie „Poznać siebie” i~ocena wariantu}
     \label{fig:poznac-siebie-scena}
 \end{figure}
 
@@ -70,7 +70,7 @@ W~wariancie model niemal dokładnie odtworzył istniejącą scenę przedstawiaj�
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.98\linewidth,height=0.53\textheight,keepaspectratio]{poznac-siebie-wariant-58.png}
-    \caption{Podgląd wariantu powtarzającego treść zapisanej sceny (opracowanie własne)}
+    \caption{Podgląd wariantu powtarzającego treść zapisanej sceny}
     \label{fig:poznac-siebie-powtorzenie}
 \end{figure}
 
@@ -85,7 +85,7 @@ W~projekcie „Poznać siebie” badano generowanie jednego, dwóch i~trzech war
 \par\medskip\noindent
 \begin{minipage}{\linewidth}
 \captionsetup{type=table}
-\caption{Czasy generowania w~sekundach i~parametry wyników dla dwóch scenariuszy (opracowanie własne)}
+\caption{Czasy generowania w~sekundach i~parametry wyników dla dwóch scenariuszy}
 \label{tab:czasy-generowania}
 \small
 \setlength{\tabcolsep}{3pt}
@@ -107,4 +107,4 @@ B3 & 3 & 0 & 10,3 & 18,6 & 50,5 & 29,8 & 109,3 & 434 \\
 
 Różnice rzędu 0,0--0,1~s pomiędzy sumą czasów etapów a~czasem całego przebiegu wynikają z~narzutu aplikacji i~zaokrąglenia wartości. Archiwista przygotowuje kontekst jednokrotnie, a~każda poprawka wymaga ponownej pracy Scenarzysty i~Krytyka.
 
-Przy uruchomieniu modelu w~całości na GPU rozmiar migawki miał w~badanej serii mniejsze znaczenie dla czasu niż przebieg pracy agentów. W~scenariuszu~B z~większą migawką uzyskano krótsze czasy dla jednego i~trzech wariantów. A3 trwał 342,2~s, a~B3 109,3~s, przy zbliżonej długości zapisanych tekstów. W~A3 znacznie więcej czasu zajęły pisanie i~ocena sceny. Istotny wpływ miały dodatkowe poprawki, ponowienia techniczne i~długości poszczególnych odpowiedzi, których nie rejestrowano osobno. Pomiar B2 trwał o~33,6~s dłużej niż B3, ponieważ Krytyk zlecił poprawkę pierwszego wariantu, a~przy ocenie drugiego wystąpiło jedno ponowienie techniczne ze zwiększeniem limitu odpowiedzi z~1024 do 2048~tokenów. W~A3 odrzucono jedną próbę z~powodu pustych didaskaliów, a~w~scenariuszu~B wszystkie trzy przebiegi ukończono za pierwszym razem. Zmienność czasów uzasadnia udostępnienie podglądu postępu i~możliwości anulowania długiego przebiegu, a~odrzucona próba potwierdza znaczenie walidacji odpowiedzi modelu.
+Przy uruchomieniu modelu w~całości na GPU rozmiar migawki miał w~badanej serii mniejsze znaczenie dla czasu niż przebieg pracy agentów. W~scenariuszu~B z~większą migawką uzyskano krótsze czasy dla jednego i~trzech wariantów. A3 trwał 342,2~s, a~B3 109,3~s, przy zbliżonej długości zapisanych tekstów. W~A3 znacznie więcej czasu zajęły pisanie i~ocena sceny. Istotny wpływ miały dodatkowe poprawki i~ponowienia techniczne, a~prawdopodobnie także długości poszczególnych odpowiedzi, których nie rejestrowano osobno. Pomiar B2 trwał o~33,6~s dłużej niż B3, ponieważ Krytyk zlecił poprawkę pierwszego wariantu, a~przy ocenie drugiego wystąpiło jedno ponowienie techniczne ze zwiększeniem limitu odpowiedzi z~1024 do 2048~tokenów. W~A3 odrzucono jedną próbę z~powodu pustych didaskaliów, a~w~scenariuszu~B wszystkie trzy przebiegi ukończono za pierwszym razem. Zmienność czasów uzasadnia udostępnienie podglądu postępu i~możliwości anulowania długiego przebiegu, a~odrzucona próba potwierdza znaczenie walidacji odpowiedzi modelu.

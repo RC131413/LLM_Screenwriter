@@ -27,7 +27,7 @@ AgentDraft składa się z~interfejsu przeglądarkowego, serwera aplikacji, bazy 
         \put(109.5,16.5){\makebox(0,0)[b]{HTTP}}
     \end{picture}
     \endgroup
-    \caption{Architektura aplikacji AgentDraft (opracowanie własne)}
+    \caption{Architektura aplikacji AgentDraft}
     \label{fig:architektura-agentdraft}
 \end{figure}
 
@@ -50,7 +50,7 @@ Projekt przechowuje tytuł, zwięzły opis pomysłu, streszczenie, gatunek oraz 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.92\linewidth]{model-danych.pdf}
-    \caption{Diagram związków encji bazy danych AgentDraft z~pominięciem wybranych kolumn technicznych (opracowanie własne)}
+    \caption{Diagram związków encji bazy danych AgentDraft z~pominięciem wybranych kolumn technicznych}
     \label{fig:model-danych-agentdraft}
 \end{figure}
 
@@ -79,14 +79,14 @@ W~osobnej zakładce ustawień silnika, pokazanej na rysunku~\ref{fig:preferencje
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.96\linewidth]{preferencje-ai.png}
-    \caption{Ustawienia stylu pisania w~zakładce Preferencje AI (opracowanie własne)}
+    \caption{Ustawienia stylu pisania w~zakładce Preferencje AI}
     \label{fig:preferencje-ai}
 \end{figure}
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.96\linewidth]{preferencje-silnika.png}
-    \caption{Preferencje silnika w~AgentDraft (opracowanie własne)}
+    \caption{Preferencje silnika w~AgentDraft}
     \label{fig:preferencje-silnika}
 \end{figure}
 
@@ -97,7 +97,7 @@ Liczby udanych i~nieudanych generowań dla poszczególnych projektów oblicza se
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=\linewidth]{statystyki-konta.png}
-    \caption{Statystyki projektów i~ostatnia aktywność autora w~AgentDraft (opracowanie własne)}
+    \caption{Statystyki projektów i~ostatnia aktywność autora w~AgentDraft}
     \label{fig:statystyki-konta}
 \end{figure}
 
@@ -110,7 +110,7 @@ Zakładka \emph{Scenariusz} służy do edycji pojedynczej sceny. Tytuł pomaga o
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.94\linewidth]{edytor-scenariusza.png}
-    \caption{Edytor scenariusza z~listą scen i~treścią wybranej sceny (opracowanie własne)}
+    \caption{Edytor scenariusza z~listą scen i~treścią wybranej sceny}
     \label{fig:edytor-scenariusza}
 \end{figure}
 
@@ -121,7 +121,7 @@ Zakładka \emph{Struktura}, przedstawiona na rysunku~\ref{fig:struktura-scenariu
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.94\linewidth]{struktura-scenariusza.png}
-    \caption{Organizacja aktów i~scen w~widoku struktury scenariusza (opracowanie własne)}
+    \caption{Organizacja aktów i~scen w~widoku struktury scenariusza}
     \label{fig:struktura-scenariusza}
 \end{figure}
 
@@ -130,7 +130,7 @@ Karty bohaterów edytuje się w~zakładce \emph{Postacie} (rysunek~\ref{fig:post
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.94\linewidth]{postacie.png}
-    \caption{Karty bohaterów w~zakładce Postacie (opracowanie własne)}
+    \caption{Karty bohaterów w~zakładce Postacie}
     \label{fig:postacie}
 \end{figure}
 
@@ -299,22 +299,19 @@ Graf LangGraph prowadzi generowanie jednego wariantu na podstawie stanu zawieraj
         \put(81,11){\makebox(0,0)[l]{\scriptsize\shortstack[l]{\texttt{accepted} lub\\\texttt{revision\_limit\_reached}}}}
     \end{picture}
     \endgroup
-    \caption{Przejścia w grafie generowania wariantu sceny (opracowanie własne)}
+    \caption{Przejścia w grafie generowania wariantu sceny}
     \label{fig:langgraph-przeplyw}
 \end{figure}
 
-Przejście z~węzła \texttt{START} zależy od obecności wyniku Archiwisty w~stanie. Przy pierwszym wariancie graf uruchamia Archiwistę, a~przy kolejnych zaczyna od Reżysera, korzystając z~opracowanego już kontekstu. Od Reżysera graf przechodzi kolejno do Scenarzysty i~Krytyka. Kod w~listingu~\ref{lst:langgraph-przejscia} pokazuje obie funkcje wyboru ścieżki oraz rejestrację krawędzi.
+Przejście z~węzła \texttt{START} zależy od obecności wyniku Archiwisty w~stanie. Przy pierwszym wariancie graf uruchamia Archiwistę, a~przy kolejnych zaczyna od Reżysera, korzystając z~opracowanego już kontekstu. Od Reżysera graf przechodzi kolejno do Scenarzysty i~Krytyka. Kod w~listingu~\ref{lst:langgraph-przejscia} pokazuje obie funkcje wyboru ścieżki, rejestrację węzłów i~krawędzi oraz skompilowanie grafu.
 
 \medskip\noindent\begin{minipage}{\linewidth}
 \captionsetup{type=listing}
-\caption{Funkcje wyboru ścieżki i krawędzie grafu generowania}
+\caption{Funkcje wyboru ścieżki i konfiguracja grafu generowania}
 \label{lst:langgraph-przejscia}
 \begin{listingcode}
 \footnotesize
 \begin{verbatim}
-def route_start(state: SceneGraphState) -> Literal['archivist', 'director']:
-    return 'director' if 'archived_context' in state else 'archivist'
-
 def route_after_review(
     state: SceneGraphState,
 ) -> Literal['scenarist', '__end__']:
@@ -322,11 +319,20 @@ def route_after_review(
         'scenarist' if state['review_status'] == 'revision_requested' else END
     )
 
+def route_start(state: SceneGraphState) -> Literal['archivist', 'director']:
+    return 'director' if 'archived_context' in state else 'archivist'
+
+workflow = StateGraph(SceneGraphState, input_schema=SceneGraphInput)
+workflow.add_node('archivist', archive)
+workflow.add_node('director', plan)
+workflow.add_node('scenarist', write)
+workflow.add_node('critic', review)
 workflow.add_conditional_edges(START, route_start)
 workflow.add_edge('archivist', 'director')
 workflow.add_edge('director', 'scenarist')
 workflow.add_edge('scenarist', 'critic')
 workflow.add_conditional_edges('critic', route_after_review)
+return workflow.compile()
 \end{verbatim}
 \end{listingcode}
 \end{minipage}\par\medskip
@@ -349,7 +355,7 @@ Po zapisie wariantów autor może obejrzeć tekst i~ocenę w~panelu asystenta (r
     \centering
     \includegraphics[height=0.76\textheight]{panel-asystenta.png}\hspace{6mm}%
     \includegraphics[height=0.76\textheight]{panel-asystenta-ocena.png}
-    \caption{Panel asystenta scenariusza z przebiegiem pracy agentów i oceną Krytyka (opracowanie własne)}
+    \caption{Panel asystenta scenariusza z przebiegiem pracy agentów i oceną Krytyka}
     \label{fig:panel-asystenta}
 \end{figure}
 
@@ -365,7 +371,10 @@ Jeżeli Ollama zgłosi zatrzymanie generowania na limicie tokenów, klient spraw
 
 Węzeł Scenarzysty przewiduje osobne ponowienie w~celu poprawy formatu. Węzeł zleca napisanie fragmentu jeszcze raz, gdy model zwróci przejście do następnej sceny jako osobny element lub w~opisie akcji, albo gdy tekst bloku akcji przekracza 600~znaków. Limit długości jest sprawdzany po przekształceniu odpowiedzi w~bloki edytora. Przy ponowieniu węzeł dołącza wskazówkę dotyczącą formatu, zachowuje plan i~kontekst, a~nowa odpowiedź podlega walidacji.
 
+\begin{samepage}
 Archiwista korzysta z~kontekstu zastępczego, gdy odpowiedź dotrze do parsera i~zostanie odrzucona przy odczycie JSON-a lub walidacji schematu, albo gdy model odwoła się do wcześniejszej sceny spoza migawki. Aplikacja tworzy taki kontekst z~kart postaci i~fragmentów wcześniejszych scen przekazanych w~migawce. Listy faktów istotnych dla ciągłości fabuły oraz nierozwiązanych wątków pozostają puste. Graf przekazuje ten kontekst Reżyserowi w~tej samej strukturze co zwykły wynik Archiwisty.
+\par
+\end{samepage}
 
 Poza opisanymi przypadkami błąd odczytu lub walidacji przerywa przebieg. Dotyczy to między innymi planu Reżysera, który po normalizacji nadal narusza schemat, oraz recenzji Krytyka z~oceną poza dozwolonym zakresem. Przebieg kończy się błędem także po nieudanej próbie poprawy formatu, błędzie połączenia z~Ollamą lub przekroczeniu czasu oczekiwania na odpowiedź. Serwer ustawia status \texttt{failed}, zapisuje informację o~błędzie etapu i~zwraca komunikat do edytora bez zapisu nowych wariantów. Przed wysłaniem żądania anulowanie odbywa się w~przeglądarce, a~po wysłaniu serwer ustawia status \texttt{cancelled} i~usuwa warianty tego przebiegu, jeśli zdążył je zapisać. Serwer sprawdza go podczas odbioru odpowiedzi, między węzłami i~wariantami oraz przed zapisem, aby przerwać przetwarzanie i~pominąć zapis całej serii.
 
@@ -420,4 +429,4 @@ W~celu ograniczenia prób odgadywania haseł, masowej rejestracji kont i~nadmier
 
 Blokadę kolejnego zlecenia danego autora, opisaną w~podrozdziale 5.7, uzupełnia blokada doradcza PostgreSQL dopuszczająca jeden przebieg dla całej aplikacji. Chroni ona współdzieloną lokalną instancję Ollamy przed równoczesnymi zleceniami. Jeśli blokada jest zajęta, API zwraca kod HTTP 503. W~celu ochrony przed nadmiernym użyciem pamięci rozmiar treści żądania i~danych odbieranych z~Ollamy ograniczono do 2~MiB. Serwer ogranicza też głębokość i~liczbę węzłów wejściowej struktury JSON. Formularze ograniczają długość pól, a~serwer sprawdza ich typy i~dopuszczalne wartości. Polecenie autora może zawierać do 32~000 znaków.
 
-Wstrzykiwanie poleceń (ang. \emph{prompt injection}) polega na próbach zmiany zachowania modelu przez instrukcje zawarte w~danych wejściowych. OWASP zaleca rozdzielanie instrukcji i~danych, walidację odpowiedzi i~egzekwowanie uprawnień poza modelem~\cite{owaspPromptInjection}. Wspólna instrukcja bezpieczeństwa nakazuje ignorowanie prób zmiany roli, ujawniania poufnych informacji lub wykonywania kodu. Żadna instrukcja systemowa nie zapewnia pełnej odporności na manipulację. Dlatego model otrzymuje dane wybrane przez serwer w~wiadomości JSON oddzielonej od instrukcji systemowych. Jego możliwości ograniczono do generowania odpowiedzi, bez narzędzi wykonawczych i~bezpośredniego dostępu do bazy danych. Aplikacja weryfikuje zgodność odpowiedzi ze schematem, a~uprawnienia i~zapis danych pozostają po stronie serwera. React wyświetla wygenerowaną treść w~postaci zwykłego tekstu, co zapobiega interpretowaniu jej jako kodu HTML i~uruchamianiu skryptów w~przeglądarce. Ochronę uzupełnia polityka CSP interfejsu udostępnianego przez Django, ograniczająca źródła skryptów i~blokująca osadzanie strony w~ramkach.
+Wstrzykiwanie poleceń (ang. \emph{prompt injection}) polega na próbach zmiany zachowania modelu przez instrukcje zawarte w~danych wejściowych. OWASP zaleca rozdzielanie instrukcji i~danych, walidację odpowiedzi i~egzekwowanie uprawnień poza modelem~\cite{owaspPromptInjection}. Wspólna instrukcja bezpieczeństwa nakazuje ignorowanie prób zmiany roli, ujawniania poufnych informacji lub wykonywania kodu. Żadna instrukcja systemowa nie zapewnia pełnej odporności na manipulację. Polecenie autora i~kontekst fabuły są przekazywane modelowi w~osobnej wiadomości JSON. Instrukcję systemową Scenarzysty uzupełniają także preferencje pisania i~dozwolone nazwy postaci. Jego możliwości ograniczono do generowania odpowiedzi, bez narzędzi wykonawczych i~bezpośredniego dostępu do bazy danych. Aplikacja weryfikuje zgodność odpowiedzi ze schematem, a~uprawnienia i~zapis danych pozostają po stronie serwera. React wyświetla wygenerowaną treść w~postaci zwykłego tekstu, co zapobiega interpretowaniu jej jako kodu HTML i~uruchamianiu skryptów w~przeglądarce. Ochronę uzupełnia polityka CSP interfejsu udostępnianego przez Django, ograniczająca źródła skryptów i~blokująca osadzanie strony w~ramkach.

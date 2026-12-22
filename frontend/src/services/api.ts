@@ -286,12 +286,6 @@ export interface ApiRecentActivity {
   occurred_at: string;
 }
 
-export interface ApiValidationIssue {
-  loc: (string | number)[];
-  msg: string;
-  type?: string;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

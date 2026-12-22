@@ -160,9 +160,7 @@ AgentDraft/
 │   └── dist/                   # Wynik budowania, generowany lokalnie lub w Dockerze
 ├── docs/
 │   ├── screenshots/            # Zrzuty aplikacji użyte w README
-│   ├── ERD/                    # Diagram bazy
-│   └── *.md                    # Raporty i dokumentacja szczegółowa
-├── deployment/                 # Wyłącznie teoretyczne przykłady wdrożeniowe
+│   └── ERD/                    # Diagram bazy
 ├── compose.yaml
 ├── Dockerfile
 ├── manage.py
@@ -357,7 +355,7 @@ ollama ps
 
 Kolumna `PROCESSOR` pokazuje, czy model korzysta z GPU, CPU czy obu. Żądanie offloadu w kliencie nie gwarantuje, że cały model zmieści się w VRAM; znaczenie mają także kontekst i pozostałe obciążenie pamięci. [Opis w dokumentacji Ollamy](https://docs.ollama.com/faq#how-can-i-tell-if-my-model-was-loaded-onto-the-gpu).
 
-Udokumentowane próby pomocniczych agentów przeprowadzono na **NVIDIA RTX 3060 Ti 8 GB**, z Bielikiem Q4_K_M i kontekstem 4096 tokenów. To sprawdzony profil testowy, nie zadeklarowane minimalne wymagania. Obsługi laptopa z 6 GB VRAM nie potwierdzono osobnym pomiarem. Szczegóły znajdują się w [raporcie porównawczym](docs/agent-brevity-comparison.md).
+Udokumentowane próby pomocniczych agentów przeprowadzono na **NVIDIA RTX 3060 Ti 8 GB**, z Bielikiem Q4_K_M i kontekstem 4096 tokenów. To sprawdzony profil testowy, nie zadeklarowane minimalne wymagania. Obsługi laptopa z 6 GB VRAM nie potwierdzono osobnym pomiarem.
 
 ## Jak powstaje wariant sceny
 
@@ -443,7 +441,7 @@ Szablon podstawowy to [.env.example](.env.example). Lokalny Django wczytuje `.en
 | `GUNICORN_THREADS` | `4` | Wątki pozwalające m.in. odpytywać postęp podczas generowania. |
 | `GUNICORN_TIMEOUT` | `930` s | Ustawienie timeoutu procesu Gunicorna; osobny limit generowania wynosi 900 s. |
 
-Opcjonalne `DJANGO_DB_USER` i `DJANGO_DB_PASSWORD` wybierają osobną rolę połączenia Django. Przykłady ograniczenia uprawnień w `deployment/` pozostają materiałem teoretycznym; Compose nie tworzy automatycznie takiej roli.
+Opcjonalne `DJANGO_DB_USER` i `DJANGO_DB_PASSWORD` wybierają osobną rolę połączenia Django. Compose nie tworzy automatycznie takiej roli.
 
 ### Sesja i HTTP
 
@@ -605,7 +603,7 @@ Pozycje poziome liczone od lewej krawędzi strony:
 | Wskazówka w nawiasach | 3,1 cala | 5,6 cala |
 | Przejście, wyrównane do prawej | 5,0 cali | 7,5 cala |
 
-Skład obejmuje stronę tytułową, dzielenie na strony oraz utrzymywanie powiązanych elementów wypowiedzi. Powiększenie widoku edytora nie zmienia rozmiaru czcionki w eksporcie. Szczegóły: [kod składu PDF](backend/api/screenplay_pdf.py), [eksport Fountain i FDX](backend/api/exporting.py) oraz [opis czcionki](docs/courier-prime.md).
+Skład obejmuje stronę tytułową, dzielenie na strony oraz utrzymywanie powiązanych elementów wypowiedzi. Powiększenie widoku edytora nie zmienia rozmiaru czcionki w eksporcie. Szczegóły implementacji znajdują się w [kodzie składu PDF](backend/api/screenplay_pdf.py) oraz [kodzie eksportu Fountain i FDX](backend/api/exporting.py).
 
 ## Testy i wyniki pomiarów
 
@@ -649,7 +647,7 @@ npm --prefix frontend run build
 
 Testy frontendu są pogrupowane w `frontend/tests/api`, `hooks`, `services`, `components` i `integration`. Używają danych testowych i przechwytują HTTP. Automatyczne testy agentów nie wymagają generowania przez rzeczywistą Ollamę; część testów transportu korzysta z lokalnych gniazd sieciowych.
 
-### Ostatnia udokumentowana weryfikacja integracji
+### Weryfikacja po integracji Django i WhiteNoise
 
 | Kontrola | Wynik zapisany po integracji Django + WhiteNoise |
 | --- | --- |
@@ -660,11 +658,11 @@ Testy frontendu są pogrupowane w `frontend/tests/api`, `hooks`, `services`, `co
 | Chrome | HTML, CSS, JavaScript i ikona z jednego originu; formularze kont bez błędów JavaScript; token CSRF wysyłany przy logowaniu. |
 | Ollama | Potwierdzony dostęp kontenera do listy modeli, bez uruchamiania inferencji w tej próbie. |
 
-To zapis wcześniejszej weryfikacji opisanej w [dokumencie integracji](docs/single-origin.md). Pomiary jakości modelu są osobną częścią projektu.
+Wyniki odnoszą się do stanu aplikacji w momencie przeprowadzenia weryfikacji integracji. Pomiary jakości modelu są osobną częścią projektu.
 
 ### Zwięzłość odpowiedzi agentów pomocniczych
 
-W próbie z 7 listopada 2026 porównano krótsze instrukcje Archiwisty i Krytyka. Wybrane wyniki Krytyka na RTX 3060 Ti 8 GB:
+W próbie z 7 listopada 2026 porównano krótsze instrukcje Archiwisty i Krytyka. Model Bielik 11B Q4_K_M pracował lokalnie na RTX 3060 Ti 8 GB, w całości na GPU, z oknem kontekstu 4096 tokenów, temperaturą 0 i limitem odpowiedzi 1024 tokenów. Wybrane wyniki Krytyka:
 
 | Próba | Tokeny przed → po | Czas przed → po |
 | --- | ---: | ---: |
@@ -674,7 +672,7 @@ W próbie z 7 listopada 2026 porównano krótsze instrukcje Archiwisty i Krytyka
 
 Łącznie w trzech odpowiedziach Krytyka: **1931 → 682 tokeny** oraz **108,9 → 39,4 s**. W dwóch odpowiedziach Archiwisty: 696 → 525 tokenów.
 
-To mała próba porównawcza, a nie statystyczny test jakości ani pomiar pełnego generowania sceny. Oceny i wykrywane błędy nie były identyczne. Jeden pomiar Archiwisty miał znaczne odchylenie, a powtórzenie korzystało z pamięci podręcznej wejścia. Pełne warunki, wyniki i ograniczenia zawiera [raport porównawczy](docs/agent-brevity-comparison.md).
+To mała próba porównawcza, a nie statystyczny test jakości ani pomiar pełnego generowania sceny. Oceny i wykrywane błędy nie były identyczne. Jeden pomiar Archiwisty miał znaczne odchylenie, a powtórzenie korzystało z pamięci podręcznej wejścia.
 
 ## Zabezpieczenia
 
@@ -705,9 +703,7 @@ Przekroczenie limitu zwraca `429` z `Retry-After`. Zajęty model dla innego kont
 
 **Prompt injection pozostaje problemem semantycznym modelu.** Instrukcje systemowe i schematy wyjścia nie gwarantują poprawnej interpretacji każdego polecenia. Wynik modelu jest tekstem scenariusza i nie jest wykonywany jako kod. Krytyk może przeoczyć błąd albo błędnie ocenić poprawną scenę.
 
-Przy `DJANGO_DEBUG=False` wymagany jest silny sekret i bezpieczne ciasteczka, domyślnie aktywowane są przekierowanie HTTPS i HSTS, a dokumentacja API jest wyłączana. Gotowy lokalny Compose nie konfiguruje certyfikatów TLS. Katalog **`deployment/` pozostaje wyłącznie dokumentacją teoretyczną** i nie jest używany do uruchamiania Nginxa ani innych usług przez ten projekt.
-
-Pełny zakres audytu, wyniki kontroli zależności i ograniczenia przed publicznym udostępnieniem: [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). Raporty opisują stan w dacie ich przygotowania; bieżący sposób uruchomienia określa niniejsza instrukcja.
+Przy `DJANGO_DEBUG=False` wymagany jest silny sekret i bezpieczne ciasteczka, domyślnie aktywowane są przekierowanie HTTPS i HSTS, a dokumentacja API jest wyłączana. Gotowy lokalny Compose nie konfiguruje certyfikatów TLS.
 
 ## Utrzymanie i rozwiązywanie problemów
 
@@ -777,15 +773,10 @@ Kopia zawiera dane użytkowników i scenariuszy. Przechowuj ją poza publiczną 
 
 | Dokument | Zawartość |
 | --- | --- |
-| [Spis dokumentacji](docs/README.md) | Nawigacja po materiałach projektu. |
-| [Testy aplikacji](docs/testy_aplikacji/RAPORT.md) | Krótki raport, galeria zrzutów i zapisane wyniki. |
-| [Django + React + WhiteNoise](docs/single-origin.md) | Szczegóły integracji pod jednym adresem i wydzielenia kont. |
-| [Audyt bezpieczeństwa](docs/SECURITY_AUDIT.md) | Zastosowane zabezpieczenia, kontrola zależności i zakres niewdrożonych elementów. |
-| [Zwięzłe odpowiedzi agentów](docs/agent-brevity-comparison.md) | Warunki i wyniki prób Archiwisty oraz Krytyka, w tym odchylenia pomiarów. |
 | [Diagram ERD](docs/ERD/DB_diagram_ERD.png) | Źródłowy projekt relacji bazy danych. |
-| [Courier Prime](docs/courier-prime.md) | Pochodzenie czcionki użytej w PDF. |
+| [Zrzuty aplikacji](docs/screenshots/) | Widoki interfejsu przedstawione w README. |
 
-Materiały źródłowe w `docs/` pozostają zachowane. Lokalne pliki robocze i surowe wyniki kontroli w `.local-tools/` służą pracy deweloperskiej; README odsyła do opracowanych raportów.
+Lokalne pliki robocze i surowe wyniki kontroli w `.local-tools/` służą pracy deweloperskiej.
 
 ## Autor i licencje
 

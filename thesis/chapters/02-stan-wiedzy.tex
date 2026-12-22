@@ -28,7 +28,7 @@ Okno kontekstu określa, ile tokenów model może uwzględniać podczas generowa
 
 Temperatura i próbkowanie top-\(p\) wpływają na to, który token zostanie wybrany do odpowiedzi. Temperatura zmienia rozkład prawdopodobieństwa kolejnych tokenów. Przy niższej wartości rośnie przewaga najbardziej prawdopodobnych kontynuacji, a przy wyższej częściej mogą pojawiać się mniej typowe sformułowania. Z kolei przy próbkowaniu top-\(p\) wybór ogranicza się do najmniejszej grupy najbardziej prawdopodobnych tokenów, dla której suma prawdopodobieństw osiąga ustalony próg. Wielkość tej grupy może zmieniać się w trakcie generowania, ponieważ rozkład zależy od bieżącego fragmentu tekstu~\cite[ss.~4--6]{holtzman2020degeneration}. W ustawieniach aplikacji autor może zmienić temperaturę, aby uzyskać bardziej przewidywalne albo bardziej zróżnicowane sformułowania w dialogu przy tym samym poleceniu.
 
-Generowanie ustrukturyzowane pozwala uzyskać odpowiedź, której elementy aplikacja może odczytać według schematu JSON. W dekodowaniu ograniczanym gramatyką Ollama odrzuca w każdym kroku tokeny, które naruszyłyby reguły wynikające ze schematu, i wybiera kolejny token spośród dopuszczalnych kontynuacji. Po odebraniu odpowiedzi aplikacja sprawdza dane za pomocą biblioteki Pydantic~\cite{ollamaStructuredOutputs}. W AgentDraft umożliwia to rozpoznanie opisu reakcji bohatera i jego wypowiedzi jako odrębnych elementów sceny. Gwarancja dotyczy struktury danych przyjętych przez aplikację. Wypowiedź zapisana w poprawnym polu może nadal przeczyć temu, co postać powiedziała wcześniej.
+Generowanie ustrukturyzowane pozwala uzyskać odpowiedź, której elementy aplikacja może odczytać według schematu JSON. Ollama pozwala ograniczyć format generowanej odpowiedzi za pomocą przekazanego schematu JSON. Po odebraniu odpowiedzi aplikacja sprawdza dane za pomocą biblioteki Pydantic~\cite{ollamaStructuredOutputs}. W AgentDraft umożliwia to rozpoznanie opisu reakcji bohatera i jego wypowiedzi jako odrębnych elementów sceny. Gwarancja dotyczy struktury danych przyjętych przez aplikację. Wypowiedź zapisana w poprawnym polu może nadal przeczyć temu, co postać powiedziała wcześniej.
 
 \section{Systemy wieloagentowe i zarządzanie kontekstem}
 
@@ -79,6 +79,9 @@ Tabela~\ref{tab:przeglad-scenariusze} porównuje narzędzia według pięciu kryt
 \raggedright Wsparcie języka polskiego & \raggedright Edycja i~pisownia & \raggedright Odpowiedzi po polsku & \raggedright Brak danych w~badaniu & \raggedright Edycja i~generowanie \tabularnewline
 \hline
 \end{tabular*}
+\par\smallskip
+{\centering\CaptionFont\fontsize{10}{12}\selectfont\itshape
+Źródło: \cite{mirowski2022dramatron,finaldraftFeatures,openaiChatgptHelp}.\par}
 \end{minipage}
 \par\medskip
 

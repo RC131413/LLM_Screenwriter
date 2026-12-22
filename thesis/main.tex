@@ -20,4 +20,25 @@
 \input{chapters/streszczenie}
 \input{chapters/literatura}
 
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Spis rysunków}
+\begingroup
+\renewcommand{\addvspace}[1]{}
+\listoffigures
+\endgroup
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Spis tabel}
+\begingroup
+\renewcommand{\addvspace}[1]{}
+\listoftables
+\endgroup
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Spis listingów}
+\listoflistings
+
 \end{document}

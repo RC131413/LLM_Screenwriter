@@ -1,7 +1,27 @@
 \chapter{Podsumowanie i wnioski}
 
-\section{Ocena realizacji celu pracy}
+\section{Podsumowanie}
 
-\section{Wkład własny i wykorzystanie narzędzi sztucznej inteligencji}
+Celem pracy było zaprojektowanie, implementacja i~weryfikacja wieloagentowego systemu wspomagającego tworzenie scenariuszy filmowych z~wykorzystaniem lokalnego modelu językowego. Cel ten zrealizowano w~postaci aplikacji internetowej AgentDraft, umożliwiającej pisanie scenariuszy w~języku polskim oraz generowanie propozycji rozpoczęcia lub kontynuacji scen. Model Bielik~11B udostępniany przez usługę Ollama przetwarza dane lokalnie, dzięki czemu treść scenariusza nie musi trafiać do zewnętrznych usług generowania tekstu.
+
+W~aplikacji zaimplementowano obsługę kont, zarządzanie projektami, organizację scenariusza w~akty i~sceny oraz tworzenie profili postaci. Edytor umożliwia pracę z~blokami akcji, oznaczeń postaci, dialogów i~wskazówek aktorskich, zachowując właściwy układ elementów scenariusza. Zmiany tekstu są zapisywane automatycznie. Autor ma również dostęp do preferencji AI, statystyk pracy i~eksportu scenariusza w~formatach Fountain, FDX i~PDF, a~także eksportu danych projektu do formatu JSON.
+
+Główną część rozwiązania stanowi proces generowania realizowany przez czterech agentów połączonych w~grafie LangGraph. Archiwista opracowuje kontekst fabuły, Reżyser układa plan sceny, Scenarzysta tworzy tekst zgodny z~formatem scenariuszowym, a~Krytyk ocenia otrzymaną treść i~w~razie potrzeby zleca jej poprawę. System pozwala wygenerować do trzech wariantów, przejrzeć ich treść i~oceny oraz zastosować wybraną propozycję w~edytorze. W~bazie danych zachowywana jest historia poleceń i~przebiegów generowania wraz z~wariantami oraz ich ocenami. Podczas generowania można śledzić postęp pracy i~anulować przebieg.
+
+Aplikację wraz z~bazą danych przygotowano do uruchamiania za pomocą Docker Compose. Zaimplementowano mechanizmy kontroli dostępu do danych i~walidacji odpowiedzi modelu. Weryfikacja rozwiązania objęła testy jednostkowe i~integracyjne części serwerowej, testy agentów z~symulowanymi odpowiedziami modelu oraz testy aplikacji klienckiej. Przeprowadzono także próby generowania z~lokalnym modelem, podczas których oceniano otrzymane sceny i~mierzono czas pracy agentów.
+
+\section{Wnioski}
+
+Przeprowadzone testy potwierdziły poprawność działania mechanizmów zapisu i~edycji scenariusza, kontroli dostępu do danych oraz obsługi błędów w~badanych przypadkach. Podział procesu generowania na etapy umożliwił osobne sprawdzanie odpowiedzi poszczególnych agentów i~warunków przejścia między nimi. Wykorzystanie symulowanych odpowiedzi modelu pozwoliło odtworzyć sytuacje związane z~niepoprawnym formatem danych, dodatkowymi poprawkami i~anulowaniem generowania. Rejestrowanie przebiegów ułatwia natomiast ustalenie, na którym etapie wystąpił problem.
+
+Próby z~rzeczywistym modelem wykazały, że na podstawie polecenia autora i~kontekstu scenariusza można uzyskać propozycje rozwinięcia fabuły oraz odmienne warianty tej samej sceny. Walidacja odpowiedzi pozwala zachować strukturę wymaganą przez edytor, a~ocena Krytyka dostarcza autorowi wskazówek do dalszej pracy nad tekstem. Przypadek powtórzenia zapisanej sceny przy ocenie 10/10 pokazał jednak, jak istotna jest samodzielna ocena przydatności propozycji przez autora. Zasadne okazało się więc pozostawienie decyzji o~włączeniu wygenerowanego fragmentu do scenariusza po stronie użytkownika.
+
+Pomiary z~lokalnym modelem potwierdziły możliwość uruchomienia całego procesu generowania na karcie graficznej z~8~GB pamięci VRAM. Czas przygotowania wariantów w~kontrolowanych próbach wynosił od 79,1 do 342,2~s. Analiza wykazała, że liczba wariantów stanowi tylko jeden z~czynników wpływających na czas przebiegu, ponieważ poprawki i~ponowienia wiążą się z~dodatkowymi wywołaniami modelu. Z~tego względu istotne dla wygody pracy autora są jednokrotne przygotowanie wspólnego kontekstu dla wszystkich wariantów, możliwość śledzenia postępu i~anulowania trwającej operacji.
 
 \section{Ograniczenia i kierunki dalszego rozwoju}
+
+Istotnym ograniczeniem podczas pracy nad dłuższymi scenariuszami jest okno kontekstu modelu o~rozmiarze 4096~tokenów. Przygotowanie migawki obejmuje najwyżej trzy wcześniejsze sceny, z~których pobierane są końcowe fragmenty tekstu. W~rozbudowanej fabule informacje potrzebne do kontynuacji mogą jednak wynikać ze zdarzeń opisanych znacznie wcześniej. Dalszy rozwój aplikacji mógłby obejmować zapisywanie streszczeń ukończonych scen i~ustalonych faktów fabularnych oraz wyszukiwanie ich na podstawie polecenia autora i~obsady bieżącej sceny. Przydatne byłoby także dostosowywanie rozmiaru przekazywanych informacji do dostępnego budżetu tokenów.
+
+Próby generowania wykazały, że automatyczna ocena sceny może pominąć niektóre niespójności lub powtórzenia. Możliwym rozszerzeniem jest dokładniejsze porównywanie wygenerowanego tekstu z~dotychczasową treścią scenariusza oraz uzupełnienie walidacji o~kolejne reguły wykrywające powtarzające się fragmenty. Warto również rozszerzyć obsługę błędów walidacji planu Reżysera o~ponowienie wywołania z~informacją o~konkretnej naruszonej regule. Ocena jakości rozwiązania na większym zbiorze scenariuszy, z~udziałem ich autorów, pozwoliłaby lepiej określić przydatność wygenerowanych propozycji.
+
+Obecnie wszystkie etapy korzystają z~jednego ustalonego modelu Bielik~11B, a~lokalna instancja Ollamy obsługuje w~aplikacji jeden przebieg generowania naraz. Kierunkiem rozwoju jest umożliwienie wyboru spośród dostępnych lokalnie modeli i~porównanie ich pod względem czasu pracy, zgodności z~formatem odpowiedzi oraz jakości tworzonych scen. Pozwoliłoby to dostosować model do możliwości sprzętowych i~potrzeb autora. Przy równoczesnej pracy kilku autorów należałoby rozważyć kolejkę zleceń, a~przy odpowiednich zasobach sprzętowych także obsługę przebiegów przez kilka instancji modelu.
